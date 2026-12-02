@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worker Dashboard - Inventory Pro</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-boxes"></i>
+                <span>Inventory Pro</span>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-view="dashboard">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-view="products">
+                <i class="fas fa-box"></i>
+                <span>Products</span>
+            </a>
+            <a href="#" class="nav-item" data-view="stock-tracking">
+                <i class="fas fa-clipboard-list"></i>
+                <span>Stock Tracking</span>
+            </a>
+            <a href="#" class="nav-item" data-view="transfers">
+                <i class="fas fa-exchange-alt"></i>
+                <span>Stock Transfers</span>
+            </a>
+            <a href="#" class="nav-item" data-view="sales">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Sales & Invoices</span>
+            </a>
+            <a href="#" class="nav-item" data-view="suppliers">
+                <i class="fas fa-truck"></i>
+                <span>Suppliers</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-info">
+                    <div class="user-name" id="userName">Worker</div>
+                    <div class="user-role" id="userWarehouse">Warehouse</div>
+                </div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="logout()" style="margin-top: 1rem; width: 100%;">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="globalSearch" placeholder="Search products, SKU..." class="global-search">
+            </div>
+
+            <div class="topbar-actions">
+                <div class="warehouse-badge">
+                    <i class="fas fa-warehouse"></i>
+                    <span id="topWarehouse">Loading...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard View -->
+        <div class="content-area active-view" id="dashboardView">
+            <div class="content-header">
+                <div>
+                    <h1 class="page-title">Worker Dashboard</h1>
+                    <p class="page-subtitle">Manage inventory in your warehouse</p>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">My Warehouse Stock</span>
+                        <span class="stat-value" id="warehouseStock">0</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <i class="fas fa-cubes"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Total Items</span>
+                        <span class="stat-value" id="totalItems">0</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon red">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Low Stock Items</span>
+                        <span class="stat-value alert" id="lowStockItems">0</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Today's Sales</span>
+                        <span class="stat-value" id="todaySales">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h3 class="section-title"><i class="fas fa-bolt"></i> Quick Actions</h3>
+                <div class="action-grid">
+                    <button class="action-card" onclick="showView('stock-tracking')">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Update Stock</span>
+                    </button>
+                    <button class="action-card" onclick="showView('transfers')">
+                        <i class="fas fa-exchange-alt"></i>
+                        <span>Transfer Stock</span>
+                    </button>
+                    <button class="action-card" onclick="showView('sales')">
+                        <i class="fas fa-receipt"></i>
+                        <span>Record Sale</span>
+                    </button>
+                    <button class="action-card" onclick="showView('products')">
+                        <i class="fas fa-search"></i>
+                        <span>Search Products</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="recent-activity">
+                <h3 class="section-title"><i class="fas fa-history"></i> Recent Activity</h3>
+                <div class="activity-list" id="recentActivity">
+                    <!-- Activity items will be inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Products View -->
+        <div class="content-area" id="productsView">
+            <div class="content-header">
+                <div>
+                    <h1 class="page-title">Products</h1>
+                    <p class="page-subtitle">View and manage products in your warehouse</p>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <div class="filter-group">
+                    <select class="filter-select" id="categoryFilter">
+                        <option value="">All Categories</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Furniture">Furniture</option>
+                        <option value="Clothing">Clothing</option>
+                        <option value="Food">Food</option>
+                        <option value="Office Supplies">Office Supplies</option>
+                    </select>
+                    
+                    <select class="filter-select" id="stockFilter">
+                        <option value="">All Stock Levels</option>
+                        <option value="low">Low Stock</option>
+                        <option value="medium">Medium Stock</option>
+                        <option value="high">In Stock</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="products-container grid-view" id="productsContainer">
+                <!-- Products will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Stock Tracking View -->
+        <div class="content-area" id="stock-trackingView">
+            <div class="content-header">
+                <div>
+                    <h1 class="page-title">Stock Tracking</h1>
+                    <p class="page-subtitle">Update stock levels and track inventory</p>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <h3><i class="fas fa-edit"></i> Update Stock Level</h3>
+                <form id="stockUpdateForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="stockProduct">Select Product</label>
+                            <select id="stockProduct" required>
+                                <option value="">Choose a product...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="stockAction">Action</label>
+                            <select id="stockAction" required>
+                                <option value="add">Add Stock</option>
+                                <option value="remove">Remove Stock</option>
+                                <option value="set">Set Stock Level</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="stockQuantity">Quantity</label>
+                            <input type="number" id="stockQuantity" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="stockReason">Reason</label>
+                            <input type="text" id="stockReason" placeholder="e.g., Received shipment" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        Update Stock
+                    </button>
+                </form>
+            </div>
+
+            <div class="stock-table">
+                <h3><i class="fas fa-list"></i> Current Stock Levels</h3>
+                <table id="stockTable">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>SKU</th>
+                            <th>Current Stock</th>
+                            <th>Min Stock</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stockTableBody">
+                        <!-- Rows will be inserted here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Stock Transfers View -->
+        <div class="content-area" id="transfersView">
+            <div class="content-header">
+                <div>
+                    <h1 class="page-title">Stock Transfers</h1>
+                    <p class="page-subtitle">Transfer stock between warehouses</p>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <h3><i class="fas fa-exchange-alt"></i> Create Transfer Request</h3>
+                <form id="transferForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="transferProduct">Product</label>
+                            <select id="transferProduct" required>
+                                <option value="">Select product...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="transferTo">Transfer To</label>
+                            <select id="transferTo" required>
+                                <option value="">Select warehouse...</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="transferQuantity">Quantity</label>
+                            <input type="number" id="transferQuantity" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="transferReason">Reason</label>
+                            <input type="text" id="transferReason" placeholder="Transfer reason" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i>
+                        Create Transfer
+                    </button>
+                </form>
+            </div>
+
+            <div class="transfers-list">
+                <h3><i class="fas fa-history"></i> Transfer History</h3>
+                <div id="transfersList">
+                    <!-- Transfers will be inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Sales View -->
+        <div class="content-area" id="salesView">
+            <div class="content-header">
+                <div>
+                    <h1 class="page-title">Sales & Invoices</h1>
+                    <p class="page-subtitle">Record sales and generate invoices</p>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <h3><i class="fas fa-shopping-cart"></i> Record New Sale</h3>
+                <form id="saleForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="saleProduct">Product</label>
+                            <select id="saleProduct" required>
+                                <option value="">Select product...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="saleQuantity">Quantity</label>
+                            <input type="number" id="saleQuantity" min="1" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="customerName">Customer Name</label>
+                            <input type="text" id="customerName" placeholder="Customer name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="customerPhone">Customer Phone</label>
+                            <input type="tel" id="customerPhone" placeholder="+234 xxx xxx xxxx">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="saleNotes">Notes (Optional)</label>
+                        <textarea id="saleNotes" rows="2" placeholder="Additional notes..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check"></i>
+                        Complete Sale
+                    </button>
+                </form>
+            </div>
+
+            <div class="sales-list">
+                <h3><i class="fas fa-receipt"></i> Recent Sales</h3>
+                <div id="salesList">
+                    <!-- Sales will be inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Suppliers View -->
+        <div class="content-area" id="suppliersView">
+            <div class="content-header">
+                <div>
+                    <h1 class="page-title">Suppliers</h1>
+                    <p class="page-subtitle">View supplier information</p>
+                </div>
+            </div>
+
+            <div class="suppliers-grid" id="suppliersGrid">
+                <!-- Suppliers will be inserted here -->
+            </div>
+        </div>
+    </main>
+
+    <script src="auth.js"></script>
+    <script src="data.js"></script>
+    <script src="worker.js"></script>
+</body>
+</html>

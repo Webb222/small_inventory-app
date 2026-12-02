@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Inventory Pro</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="auth-body">
+    <div class="auth-container">
+        <div class="auth-left">
+            <div class="auth-brand">
+                <i class="fas fa-boxes"></i>
+                <h1>Inventory Pro</h1>
+                <p>Smart Multi-Warehouse Management System</p>
+            </div>
+            <div class="auth-features">
+                <div class="feature-item">
+                    <i class="fas fa-warehouse"></i>
+                    <span>4 Warehouse Locations</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>Stock Transfers</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Real-time Analytics</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Role-based Access</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-right">
+            <div class="auth-form-container">
+                <h2>Welcome Back</h2>
+                <p class="auth-subtitle">Sign in to your account to continue</p>
+
+                <form id="loginForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="username">
+                            <i class="fas fa-user"></i>
+                            Username
+                        </label>
+                        <input type="text" id="username" placeholder="Enter your username" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">
+                            <i class="fas fa-lock"></i>
+                            Password
+                        </label>
+                        <input type="password" id="password" placeholder="Enter your password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Sign In
+                    </button>
+                </form>
+
+                <div class="demo-accounts">
+                    <p class="demo-title">Demo Accounts:</p>
+                    <div class="demo-cards">
+                        <button class="demo-card" onclick="quickLogin('admin', 'admin123')">
+                            <i class="fas fa-user-shield"></i>
+                            <span class="demo-role">Admin</span>
+                            <span class="demo-creds">admin / admin123</span>
+                        </button>
+                        <button class="demo-card" onclick="quickLogin('worker', 'worker123')">
+                            <i class="fas fa-user"></i>
+                            <span class="demo-role">Worker</span>
+                            <span class="demo-creds">worker / worker123</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+</body>
+</html>
