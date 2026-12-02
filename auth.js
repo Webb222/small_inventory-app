@@ -22,7 +22,17 @@ function handleLogin(e) {
     const username = document.getElementById('username').value;
     const password = document.getElementById('password').value;
     
-    const users = getStoredUsers();
+    // Get users from localStorage (populated by data.js)
+    let users = getStoredUsers();
+    
+    // If no users in localStorage, try to get from DEMO_USERS (from data.js)
+    if (users.length === 0 && typeof DEMO_USERS !== 'undefined') {
+        localStorage.setItem('users', JSON.stringify(DEMO_USERS));
+        users = DEMO_USERS;
+    }
+    
+    console.log('Available users:', users.length); // Debug
+    
     const user = users.find(u => u.username === username && u.password === password);
     
     if (user) {
@@ -59,6 +69,7 @@ function handleLogin(e) {
             redirectToDashboard(user.role);
         }, 1000);
     } else {
+        console.log('Login failed for:', username); // Debug
         showNotification('Invalid username or password', 'error');
     }
 }
