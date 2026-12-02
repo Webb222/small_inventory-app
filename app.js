@@ -17,20 +17,23 @@ document.addEventListener('DOMContentLoaded', () => {
     currentUser = requireAuth(['admin']);
     if (!currentUser) return;
     
-    // Set user info
-    document.getElementById('userName').textContent = currentUser.name;
-    document.getElementById('userWarehouse').textContent = currentUser.warehouse;
+    // Set user info if elements exist
+    const userNameEl = document.querySelector('.user-name');
+    if (userNameEl) userNameEl.textContent = currentUser.name;
     
     initializeApp();
     setupEventListeners();
     renderProducts();
     updateStatistics();
+    
+    // Show dashboard view by default
+    showView('dashboard');
 });
 
 // Initialize App
 function initializeApp() {
-    // Load inventory from data.js
-    inventory = getInventory();
+    // Load products from data.js
+    inventory = getProducts();
 }
 
 // Setup Event Listeners
@@ -38,6 +41,19 @@ function setupEventListeners() {
     // Mobile menu toggle
     document.getElementById('menuToggle')?.addEventListener('click', toggleSidebar);
     document.getElementById('sidebarToggle')?.addEventListener('click', toggleSidebar);
+    
+    // Navigation
+    document.querySelectorAll('.nav-item[data-view]').forEach(item => {
+        item.addEventListener('click', (e) => {
+            e.preventDefault();
+            const view = item.dataset.view;
+            showView(view);
+            
+            // Update active state
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            item.classList.add('active');
+        });
+    });
     
     // Search
     document.getElementById('globalSearch')?.addEventListener('input', handleSearch);
@@ -60,6 +76,26 @@ function setupEventListeners() {
     
     // Close modal on overlay click
     document.querySelector('.modal-overlay')?.addEventListener('click', closeModal);
+}
+
+// Show View
+function showView(viewName) {
+    // Hide all views
+    document.querySelectorAll('.content-area').forEach(view => {
+        view.style.display = 'none';
+    });
+    
+    // Show selected view
+    const view = document.getElementById(`${viewName}View`);
+    if (view) {
+        view.style.display = 'block';
+        
+        // Load data for specific views
+        if (viewName === 'products' || viewName === 'dashboard') {
+            renderProducts();
+            updateStatistics();
+        }
+    }
 }
 
 // Toggle Sidebar (Mobile)
@@ -371,16 +407,20 @@ function deleteProduct(id) {
 
 // Save to LocalStorage
 function saveToLocalStorage() {
-    saveInventory(inventory);
+    saveProducts(inventory);
     
     // Log activity
-    logActivity({
-        userId: currentUser.id,
-        userName: currentUser.name,
-        action: editingProductId ? 'product_update' : 'product_add',
-        description: `${editingProductId ? 'Updated' : 'Added'} product`,
-        timestamp: new Date().toISOString()
-    });
+    if (currentUser) {
+        logActivity({
+            userId: currentUser.id,
+            userName: currentUser.name,
+            locationId: currentUser.locationId,
+            locationName: currentUser.locationName || 'All Locations',
+            action: editingProductId ? 'product_update' : 'product_add',
+            description: `${editingProductId ? 'Updated' : 'Added'} product`,
+            timestamp: new Date().toISOString()
+        });
+    }
 }
 
 // Show Notification (simple toast)
