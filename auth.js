@@ -1,35 +1,9 @@
 // Authentication System
 
-// Demo users
-const users = [
-    {
-        id: 1,
-        username: 'admin',
-        password: 'admin123',
-        role: 'admin',
-        name: 'Admin User',
-        email: 'admin@inventorypro.com',
-        warehouse: 'All Warehouses'
-    },
-    {
-        id: 2,
-        username: 'worker',
-        password: 'worker123',
-        role: 'worker',
-        name: 'John Doe',
-        email: 'john@inventorypro.com',
-        warehouse: 'Lagos Main Warehouse'
-    },
-    {
-        id: 3,
-        username: 'worker2',
-        password: 'worker123',
-        role: 'worker',
-        name: 'Jane Smith',
-        email: 'jane@inventorypro.com',
-        warehouse: 'Abuja Branch'
-    }
-];
+// Get users from data.js
+function getStoredUsers() {
+    return JSON.parse(localStorage.getItem('users') || '[]');
+}
 
 // Check if already logged in
 if (window.location.pathname.includes('login.html')) {
@@ -48,6 +22,7 @@ function handleLogin(e) {
     const username = document.getElementById('username').value;
     const password = document.getElementById('password').value;
     
+    const users = getStoredUsers();
     const user = users.find(u => u.username === username && u.password === password);
     
     if (user) {
@@ -58,7 +33,8 @@ function handleLogin(e) {
             role: user.role,
             name: user.name,
             email: user.email,
-            warehouse: user.warehouse,
+            locationId: user.locationId,
+            locationName: user.locationName,
             loginTime: new Date().toISOString()
         };
         
@@ -68,8 +44,10 @@ function handleLogin(e) {
         logActivity({
             userId: user.id,
             userName: user.name,
+            locationId: user.locationId,
+            locationName: user.locationName,
             action: 'login',
-            description: 'User logged in successfully',
+            description: `${user.name} logged in`,
             timestamp: new Date().toISOString()
         });
         
@@ -106,8 +84,10 @@ function logout() {
         logActivity({
             userId: currentUser.id,
             userName: currentUser.name,
+            locationId: currentUser.locationId,
+            locationName: currentUser.locationName,
             action: 'logout',
-            description: 'User logged out',
+            description: `${currentUser.name} logged out`,
             timestamp: new Date().toISOString()
         });
     }
@@ -134,15 +114,15 @@ function requireAuth(allowedRoles = []) {
 }
 
 function logActivity(activity) {
-    const logs = JSON.parse(localStorage.getItem('activityLogs') || '[]');
+    const logs = getActivityLogs();
     logs.unshift(activity);
     
-    // Keep only last 500 logs
-    if (logs.length > 500) {
-        logs.splice(500);
+    // Keep only last 1000 logs
+    if (logs.length > 1000) {
+        logs.splice(1000);
     }
     
-    localStorage.setItem('activityLogs', JSON.stringify(logs));
+    saveActivityLogs(logs);
 }
 
 function showNotification(message, type = 'info') {

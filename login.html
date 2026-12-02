@@ -64,17 +64,33 @@
                 </form>
 
                 <div class="demo-accounts">
-                    <p class="demo-title">Demo Accounts:</p>
+                    <p class="demo-title">Demo Accounts (Click to Login):</p>
                     <div class="demo-cards">
-                        <button class="demo-card" onclick="quickLogin('admin', 'admin123')">
+                        <button class="demo-card admin-card" onclick="quickLogin('admin', 'admin123')">
                             <i class="fas fa-user-shield"></i>
                             <span class="demo-role">Admin</span>
                             <span class="demo-creds">admin / admin123</span>
+                            <span class="demo-access">All Locations</span>
                         </button>
-                        <button class="demo-card" onclick="quickLogin('worker', 'worker123')">
+                        <button class="demo-card" onclick="quickLogin('lagos', 'worker123')">
                             <i class="fas fa-user"></i>
-                            <span class="demo-role">Worker</span>
-                            <span class="demo-creds">worker / worker123</span>
+                            <span class="demo-role">Lagos Store</span>
+                            <span class="demo-creds">lagos / worker123</span>
+                        </button>
+                        <button class="demo-card" onclick="quickLogin('abuja', 'worker123')">
+                            <i class="fas fa-user"></i>
+                            <span class="demo-role">Abuja Branch</span>
+                            <span class="demo-creds">abuja / worker123</span>
+                        </button>
+                        <button class="demo-card" onclick="quickLogin('portharcourt', 'worker123')">
+                            <i class="fas fa-user"></i>
+                            <span class="demo-role">Port Harcourt</span>
+                            <span class="demo-creds">portharcourt / worker123</span>
+                        </button>
+                        <button class="demo-card" onclick="quickLogin('kano', 'worker123')">
+                            <i class="fas fa-user"></i>
+                            <span class="demo-role">Kano Office</span>
+                            <span class="demo-creds">kano / worker123</span>
                         </button>
                     </div>
                 </div>
