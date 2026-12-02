@@ -3,85 +3,296 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inventory Management System</title>
+    <title>Inventory Pro - Smart Stock Management</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>📦 Inventory System</h1>
-            <div class="stats">
-                <div class="stat-card">
-                    <span class="stat-label">Total Items</span>
-                    <span class="stat-value" id="totalItems">0</span>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-boxes"></i>
+                <span>Inventory Pro</span>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-view="dashboard">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-view="products">
+                <i class="fas fa-box"></i>
+                <span>Products</span>
+            </a>
+            <a href="#" class="nav-item" data-view="categories">
+                <i class="fas fa-tags"></i>
+                <span>Categories</span>
+            </a>
+            <a href="#" class="nav-item" data-view="analytics">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar">
+                    <i class="fas fa-user"></i>
                 </div>
-                <div class="stat-card">
-                    <span class="stat-label">Low Stock</span>
-                    <span class="stat-value alert" id="lowStock">0</span>
+                <div class="user-info">
+                    <div class="user-name">Admin User</div>
+                    <div class="user-role">Store Manager</div>
                 </div>
-                <div class="stat-card">
-                    <span class="stat-label">Total Value</span>
-                    <span class="stat-value" id="totalValue">₦0</span>
-                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="globalSearch" placeholder="Search products, SKU, or category..." class="global-search">
+            </div>
+
+            <div class="topbar-actions">
+                <button class="icon-btn" title="Notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge">3</span>
+                </button>
+                <button class="icon-btn" title="Settings">
+                    <i class="fas fa-cog"></i>
+                </button>
             </div>
         </header>
 
-        <div class="controls">
-            <div class="search-box">
-                <input type="text" id="searchInput" placeholder="🔍 Search products...">
-            </div>
-            <button class="btn btn-primary" id="addItemBtn">+ Add Item</button>
-        </div>
-
-        <div class="inventory-grid" id="inventoryGrid">
-            <!-- Items will be dynamically inserted here -->
-        </div>
-    </div>
-
-    <!-- Modal for Add/Edit Item -->
-    <div class="modal" id="itemModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 id="modalTitle">Add New Item</h2>
-                <button class="close-btn" id="closeModal">&times;</button>
-            </div>
-            <form id="itemForm">
-                <div class="form-group">
-                    <label for="itemName">Product Name</label>
-                    <input type="text" id="itemName" required>
+        <!-- Dashboard View -->
+        <div class="content-area" id="dashboardView">
+            <div class="content-header">
+                <div>
+                    <h1 class="page-title">Dashboard Overview</h1>
+                    <p class="page-subtitle">Monitor your inventory performance</p>
                 </div>
-                <div class="form-group">
-                    <label for="itemCategory">Category</label>
-                    <select id="itemCategory" required>
-                        <option value="">Select Category</option>
+                <button class="btn btn-primary" id="addProductBtn">
+                    <i class="fas fa-plus"></i>
+                    Add Product
+                </button>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Total Products</span>
+                        <span class="stat-value" id="totalProducts">0</span>
+                        <span class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> 12% from last month
+                        </span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <i class="fas fa-cubes"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Total Stock</span>
+                        <span class="stat-value" id="totalStock">0</span>
+                        <span class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> 8% increase
+                        </span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon red">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Low Stock Alert</span>
+                        <span class="stat-value alert" id="lowStockCount">0</span>
+                        <span class="stat-change negative">
+                            <i class="fas fa-arrow-down"></i> Needs attention
+                        </span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-naira-sign"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Total Value</span>
+                        <span class="stat-value" id="totalValue">₦0</span>
+                        <span class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> 15% growth
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters and Actions -->
+            <div class="toolbar">
+                <div class="filter-group">
+                    <select class="filter-select" id="categoryFilter">
+                        <option value="">All Categories</option>
                         <option value="Electronics">Electronics</option>
                         <option value="Furniture">Furniture</option>
                         <option value="Clothing">Clothing</option>
                         <option value="Food">Food</option>
                         <option value="Office Supplies">Office Supplies</option>
                     </select>
+                    
+                    <select class="filter-select" id="stockFilter">
+                        <option value="">All Stock Levels</option>
+                        <option value="low">Low Stock</option>
+                        <option value="medium">Medium Stock</option>
+                        <option value="high">In Stock</option>
+                    </select>
+
+                    <select class="filter-select" id="sortFilter">
+                        <option value="name-asc">Name (A-Z)</option>
+                        <option value="name-desc">Name (Z-A)</option>
+                        <option value="price-asc">Price (Low to High)</option>
+                        <option value="price-desc">Price (High to Low)</option>
+                        <option value="quantity-asc">Quantity (Low to High)</option>
+                        <option value="quantity-desc">Quantity (High to Low)</option>
+                    </select>
                 </div>
-                <div class="form-group">
-                    <label for="itemImage">Image URL</label>
-                    <input type="url" id="itemImage" placeholder="https://example.com/image.jpg">
+
+                <div class="view-toggle">
+                    <button class="view-btn active" data-view="grid" title="Grid View">
+                        <i class="fas fa-th-large"></i>
+                    </button>
+                    <button class="view-btn" data-view="list" title="List View">
+                        <i class="fas fa-list"></i>
+                    </button>
                 </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="itemPrice">Price (₦)</label>
-                        <input type="number" id="itemPrice" step="0.01" min="0" required>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="products-container grid-view" id="productsContainer">
+                <!-- Products will be inserted here dynamically -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal for Add/Edit Product -->
+    <div class="modal" id="productModal">
+        <div class="modal-overlay"></div>
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2 id="modalTitle">
+                    <i class="fas fa-box"></i>
+                    Add New Product
+                </h2>
+                <button class="close-btn" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="productForm">
+                <div class="form-content">
+                    <div class="form-section">
+                        <h3 class="section-title">Basic Information</h3>
+                        
+                        <div class="form-group">
+                            <label for="itemName">
+                                <i class="fas fa-tag"></i>
+                                Product Name
+                            </label>
+                            <input type="text" id="itemName" placeholder="Enter product name" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="itemSKU">
+                                    <i class="fas fa-barcode"></i>
+                                    SKU Code
+                                </label>
+                                <input type="text" id="itemSKU" placeholder="e.g., LAP-001" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="itemCategory">
+                                    <i class="fas fa-folder"></i>
+                                    Category
+                                </label>
+                                <select id="itemCategory" required>
+                                    <option value="">Select Category</option>
+                                    <option value="Electronics">Electronics</option>
+                                    <option value="Furniture">Furniture</option>
+                                    <option value="Clothing">Clothing</option>
+                                    <option value="Food">Food</option>
+                                    <option value="Office Supplies">Office Supplies</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="itemImage">
+                                <i class="fas fa-image"></i>
+                                Product Image URL
+                            </label>
+                            <input type="url" id="itemImage" placeholder="https://example.com/image.jpg">
+                            <small>Paste an image URL from the web</small>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label for="itemQuantity">Quantity</label>
-                        <input type="number" id="itemQuantity" min="0" required>
+
+                    <div class="form-section">
+                        <h3 class="section-title">Pricing & Stock</h3>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="itemPrice">
+                                    <i class="fas fa-naira-sign"></i>
+                                    Price (Naira)
+                                </label>
+                                <input type="number" id="itemPrice" placeholder="0.00" step="0.01" min="0" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="itemQuantity">
+                                    <i class="fas fa-cubes"></i>
+                                    Quantity
+                                </label>
+                                <input type="number" id="itemQuantity" placeholder="0" min="0" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="itemMinStock">
+                                <i class="fas fa-bell"></i>
+                                Minimum Stock Alert
+                            </label>
+                            <input type="number" id="itemMinStock" placeholder="5" min="0" value="5">
+                            <small>Get notified when stock falls below this level</small>
+                        </div>
                     </div>
                 </div>
-                <div class="form-group">
-                    <label for="itemSKU">SKU</label>
-                    <input type="text" id="itemSKU" required>
-                </div>
+
                 <div class="modal-actions">
-                    <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Item</button>
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">
+                        <i class="fas fa-times"></i>
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        Save Product
+                    </button>
                 </div>
             </form>
         </div>
