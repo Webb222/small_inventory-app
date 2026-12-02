@@ -1,8 +1,9 @@
-// Worker Dashboard JavaScript
+// Worker Dashboard JavaScript - Completely Redesigned
 
 let currentUser = null;
-let currentWarehouse = null;
-let warehouseInventory = [];
+let currentLocation = null;
+let locationProducts = [];
+let selectedProduct = null;
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
@@ -12,18 +13,18 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // Set user info
     document.getElementById('userName').textContent = currentUser.name;
-    document.getElementById('userWarehouse').textContent = currentUser.warehouse;
-    document.getElementById('topWarehouse').textContent = currentUser.warehouse;
+    document.getElementById('userWarehouse').textContent = currentUser.locationName;
+    document.getElementById('topWarehouse').textContent = currentUser.locationName;
     
-    // Get user's warehouse
-    const warehouses = getWarehouses();
-    currentWarehouse = warehouses.find(w => w.name === currentUser.warehouse);
+    // Get user's location
+    const locations = getLocations();
+    currentLocation = locations.find(l => l.id === currentUser.locationId);
     
     // Setup event listeners
     setupEventListeners();
     
     // Load initial data
-    loadWarehouseInventory();
+    loadLocationProducts();
     updateDashboardStats();
     loadRecentActivity();
     
@@ -38,7 +39,7 @@ function setupEventListeners() {
     document.getElementById('sidebarToggle')?.addEventListener('click', toggleSidebar);
     
     // Navigation
-    document.querySelectorAll('.nav-item').forEach(item => {
+    document.querySelectorAll('.nav-item[data-view]').forEach(item => {
         item.addEventListener('click', (e) => {
             e.preventDefault();
             const view = item.dataset.view;
@@ -59,13 +60,16 @@ function setupEventListeners() {
     document.getElementById('globalSearch')?.addEventListener('input', handleSearch);
     
     // Forms
-    document.getElementById('stockUpdateForm')?.addEventListener('submit', handleStockUpdate);
-    document.getElementById('transferForm')?.addEventListener('submit', handleTransfer);
-    document.getElementById('saleForm')?.addEventListener('submit', handleSale);
+    document.getElementById('addStockForm')?.addEventListener('submit', handleAddStock);
+    document.getElementById('recordSaleForm')?.addEventListener('submit', handleRecordSale);
+    
+    // Sale form product selection
+    document.getElementById('saleProduct')?.addEventListener('change', handleProductSelection);
+    document.getElementById('saleQuantity')?.addEventListener('input', calculateSaleTotal);
     
     // Filters
-    document.getElementById('categoryFilter')?.addEventListener('change', loadWarehouseInventory);
-    document.getElementById('stockFilter')?.addEventListener('change', loadWarehouseInventory);
+    document.getElementById('categoryFilter')?.addEventListener('change', loadLocationProducts);
+    document.getElementById('stockFilter')?.addEventListener('change', loadLocationProducts);
 }
 
 // Toggle Sidebar
@@ -87,37 +91,38 @@ function showView(viewName) {
         
         // Load data for specific views
         switch(viewName) {
+            case 'dashboard':
+                updateDashboardStats();
+                loadRecentActivity();
+                break;
             case 'products':
-                loadWarehouseInventory();
+                loadLocationProducts();
                 break;
-            case 'stock-tracking':
-                loadStockTracking();
+            case 'add-stock':
+                // Form is ready
                 break;
-            case 'transfers':
-                loadTransfers();
+            case 'record-sale':
+                populateSaleForm();
                 break;
-            case 'sales':
-                loadSales();
-                break;
-            case 'suppliers':
-                loadSuppliers();
+            case 'sales-history':
+                loadSalesHistory();
                 break;
         }
     }
 }
 
-// Load Warehouse Inventory
-function loadWarehouseInventory() {
-    if (!currentWarehouse) return;
+// Load Location Products
+function loadLocationProducts() {
+    if (!currentLocation) return;
     
-    const inventory = getInventory();
-    warehouseInventory = inventory.filter(item => item.warehouseId === currentWarehouse.id);
+    const allProducts = getProducts();
+    locationProducts = allProducts.filter(item => item.locationId === currentLocation.id);
     
     // Apply filters
     const categoryFilter = document.getElementById('categoryFilter')?.value;
     const stockFilter = document.getElementById('stockFilter')?.value;
     
-    let filtered = [...warehouseInventory];
+    let filtered = [...locationProducts];
     
     if (categoryFilter) {
         filtered = filtered.filter(item => item.category === categoryFilter);
@@ -142,7 +147,8 @@ function renderProducts(products) {
         container.innerHTML = `
             <div style="grid-column: 1/-1; text-align: center; padding: 4rem 1rem;">
                 <i class="fas fa-box-open" style="font-size: 4rem; color: var(--text-tertiary); margin-bottom: 1rem;"></i>
-                <h3 style="color: var(--text-secondary); font-size: 1.25rem;">No products in your warehouse</h3>
+                <h3 style="color: var(--text-secondary); font-size: 1.25rem;">No products in your location</h3>
+                <p style="color: var(--text-tertiary); margin-top: 0.5rem;">Add your first product to get started</p>
             </div>
         `;
         return;
@@ -184,8 +190,8 @@ function renderProducts(products) {
                         <span class="detail-value">${product.minStock}</span>
                     </div>
                     <div class="detail-item">
-                        <span class="detail-label">Supplier</span>
-                        <span class="detail-value" style="font-size: 0.75rem;">${getSupplierName(product.supplierId)}</span>
+                        <span class="detail-label">Total Value</span>
+                        <span class="detail-value">${formatNaira(product.price * product.quantity)}</span>
                     </div>
                 </div>
             </div>
@@ -195,24 +201,24 @@ function renderProducts(products) {
 
 // Update Dashboard Stats
 function updateDashboardStats() {
-    if (!currentWarehouse) return;
+    if (!currentLocation) return;
     
-    const inventory = getInventory();
-    const warehouseItems = inventory.filter(item => item.warehouseId === currentWarehouse.id);
+    const allProducts = getProducts();
+    const locationItems = allProducts.filter(item => item.locationId === currentLocation.id);
     
-    const warehouseStock = warehouseItems.reduce((sum, item) => sum + item.quantity, 0);
-    const totalItems = warehouseItems.length;
-    const lowStockItems = warehouseItems.filter(item => item.quantity <= item.minStock).length;
+    const totalStock = locationItems.reduce((sum, item) => sum + item.quantity, 0);
+    const totalItems = locationItems.length;
+    const lowStockItems = locationItems.filter(item => item.quantity <= item.minStock).length;
     
     // Get today's sales
     const sales = getSales();
     const today = new Date().toDateString();
     const todaySales = sales.filter(sale => 
         new Date(sale.date).toDateString() === today && 
-        sale.warehouseId === currentWarehouse.id
+        sale.locationId === currentLocation.id
     ).length;
     
-    document.getElementById('warehouseStock').textContent = warehouseStock.toLocaleString();
+    document.getElementById('warehouseStock').textContent = totalStock.toLocaleString();
     document.getElementById('totalItems').textContent = totalItems;
     document.getElementById('lowStockItems').textContent = lowStockItems;
     document.getElementById('todaySales').textContent = todaySales;
@@ -221,7 +227,7 @@ function updateDashboardStats() {
 // Load Recent Activity
 function loadRecentActivity() {
     const logs = getActivityLogs();
-    const myLogs = logs.filter(log => log.userId === currentUser.id).slice(0, 10);
+    const myLogs = logs.filter(log => log.userId === currentUser.id).slice(0, 5);
     
     const container = document.getElementById('recentActivity');
     if (!container) return;
@@ -244,290 +250,146 @@ function loadRecentActivity() {
     `).join('');
 }
 
-// Load Stock Tracking
-function loadStockTracking() {
-    if (!currentWarehouse) return;
-    
-    const inventory = getInventory();
-    const warehouseItems = inventory.filter(item => item.warehouseId === currentWarehouse.id);
-    
-    // Populate product dropdown
-    const productSelect = document.getElementById('stockProduct');
-    if (productSelect) {
-        productSelect.innerHTML = '<option value="">Choose a product...</option>' +
-            warehouseItems.map(item => 
-                `<option value="${item.id}">${item.name} (${item.sku}) - Current: ${item.quantity}</option>`
-            ).join('');
-    }
-    
-    // Populate stock table
-    const tableBody = document.getElementById('stockTableBody');
-    if (tableBody) {
-        tableBody.innerHTML = warehouseItems.map(item => {
-            const status = getStockStatus(item.quantity, item.minStock);
-            return `
-                <tr>
-                    <td>${item.name}</td>
-                    <td>${item.sku}</td>
-                    <td><strong>${item.quantity}</strong></td>
-                    <td>${item.minStock}</td>
-                    <td><span class="badge ${status.class}">${status.text}</span></td>
-                </tr>
-            `;
-        }).join('');
-    }
-}
-
-// Handle Stock Update
-function handleStockUpdate(e) {
+// Handle Add Stock (New Product)
+function handleAddStock(e) {
     e.preventDefault();
     
-    const productId = parseInt(document.getElementById('stockProduct').value);
-    const action = document.getElementById('stockAction').value;
-    const quantity = parseInt(document.getElementById('stockQuantity').value);
-    const reason = document.getElementById('stockReason').value;
-    
-    const inventory = getInventory();
-    const productIndex = inventory.findIndex(item => item.id === productId);
-    
-    if (productIndex === -1) {
-        showNotification('Product not found', 'error');
-        return;
-    }
-    
-    const product = inventory[productIndex];
-    let newQuantity = product.quantity;
-    
-    switch(action) {
-        case 'add':
-            newQuantity += quantity;
-            break;
-        case 'remove':
-            newQuantity = Math.max(0, newQuantity - quantity);
-            break;
-        case 'set':
-            newQuantity = quantity;
-            break;
-    }
-    
-    inventory[productIndex].quantity = newQuantity;
-    saveInventory(inventory);
-    
-    // Log activity
-    logActivity({
-        userId: currentUser.id,
-        userName: currentUser.name,
-        action: 'stock_update',
-        description: `Updated stock for ${product.name}: ${action} ${quantity} units. Reason: ${reason}`,
-        timestamp: new Date().toISOString()
-    });
-    
-    showNotification('Stock updated successfully', 'success');
-    loadStockTracking();
-    updateDashboardStats();
-    e.target.reset();
-}
-
-// Load Transfers
-function loadTransfers() {
-    if (!currentWarehouse) return;
-    
-    // Populate product dropdown
-    const inventory = getInventory();
-    const warehouseItems = inventory.filter(item => item.warehouseId === currentWarehouse.id);
-    
-    const productSelect = document.getElementById('transferProduct');
-    if (productSelect) {
-        productSelect.innerHTML = '<option value="">Select product...</option>' +
-            warehouseItems.map(item => 
-                `<option value="${item.id}">${item.name} - Available: ${item.quantity}</option>`
-            ).join('');
-    }
-    
-    // Populate warehouse dropdown (excluding current warehouse)
-    const warehouses = getWarehouses();
-    const warehouseSelect = document.getElementById('transferTo');
-    if (warehouseSelect) {
-        warehouseSelect.innerHTML = '<option value="">Select warehouse...</option>' +
-            warehouses
-                .filter(w => w.id !== currentWarehouse.id)
-                .map(w => `<option value="${w.id}">${w.name}</option>`)
-                .join('');
-    }
-    
-    // Load transfer history
-    const transfers = getTransfers();
-    const myTransfers = transfers.filter(t => 
-        t.fromWarehouse === currentWarehouse.id || t.toWarehouse === currentWarehouse.id
-    );
-    
-    const container = document.getElementById('transfersList');
-    if (!container) return;
-    
-    if (myTransfers.length === 0) {
-        container.innerHTML = '<p style="color: var(--text-secondary); padding: 1rem;">No transfer history</p>';
-        return;
-    }
-    
-    container.innerHTML = myTransfers.map(transfer => `
-        <div class="transfer-card">
-            <div class="transfer-header">
-                <span class="transfer-status ${transfer.status}">${transfer.status}</span>
-                <span class="transfer-date">${formatDate(transfer.date)}</span>
-            </div>
-            <div class="transfer-details">
-                <p><strong>${transfer.productName}</strong> (${transfer.quantity} units)</p>
-                <p>From: <strong>${getWarehouseName(transfer.fromWarehouse)}</strong></p>
-                <p>To: <strong>${getWarehouseName(transfer.toWarehouse)}</strong></p>
-                <p class="transfer-reason">Reason: ${transfer.reason}</p>
-            </div>
-        </div>
-    `).join('');
-}
-
-// Handle Transfer
-function handleTransfer(e) {
-    e.preventDefault();
-    
-    const productId = parseInt(document.getElementById('transferProduct').value);
-    const toWarehouseId = parseInt(document.getElementById('transferTo').value);
-    const quantity = parseInt(document.getElementById('transferQuantity').value);
-    const reason = document.getElementById('transferReason').value;
-    
-    const inventory = getInventory();
-    const product = inventory.find(item => item.id === productId);
-    
-    if (!product) {
-        showNotification('Product not found', 'error');
-        return;
-    }
-    
-    if (product.quantity < quantity) {
-        showNotification('Insufficient stock for transfer', 'error');
-        return;
-    }
-    
-    // Create transfer record
-    const transfer = {
+    const newProduct = {
         id: Date.now(),
-        productId: productId,
-        productName: product.name,
-        fromWarehouse: currentWarehouse.id,
-        toWarehouse: toWarehouseId,
-        quantity: quantity,
-        reason: reason,
-        status: 'pending',
-        date: new Date().toISOString(),
-        createdBy: currentUser.name
+        name: document.getElementById('newProductName').value,
+        sku: document.getElementById('newProductSKU').value,
+        category: document.getElementById('newProductCategory').value,
+        price: parseFloat(document.getElementById('newProductPrice').value),
+        quantity: parseInt(document.getElementById('newProductQuantity').value),
+        minStock: parseInt(document.getElementById('newProductMinStock').value),
+        image: document.getElementById('newProductImage').value || '',
+        locationId: currentLocation.id,
+        addedBy: currentUser.name,
+        dateAdded: new Date().toISOString()
     };
     
-    const transfers = getTransfers();
-    transfers.push(transfer);
-    saveTransfers(transfers);
-    
-    // Update stock
-    product.quantity -= quantity;
-    saveInventory(inventory);
+    const allProducts = getProducts();
+    allProducts.push(newProduct);
+    saveProducts(allProducts);
     
     // Log activity
     logActivity({
         userId: currentUser.id,
         userName: currentUser.name,
-        action: 'transfer',
-        description: `Initiated transfer of ${quantity} units of ${product.name} to ${getWarehouseName(toWarehouseId)}`,
+        locationId: currentLocation.id,
+        locationName: currentLocation.name,
+        action: 'product_add',
+        description: `Added new product: ${newProduct.name}`,
         timestamp: new Date().toISOString()
     });
     
-    showNotification('Transfer request created successfully', 'success');
-    loadTransfers();
-    updateDashboardStats();
+    showNotification('Product added successfully!', 'success');
     e.target.reset();
+    showView('products');
 }
 
-// Load Sales
-function loadSales() {
-    if (!currentWarehouse) return;
+// Populate Sale Form
+function populateSaleForm() {
+    if (!currentLocation) return;
     
-    // Populate product dropdown
-    const inventory = getInventory();
-    const warehouseItems = inventory.filter(item => item.warehouseId === currentWarehouse.id);
+    const allProducts = getProducts();
+    const locationItems = allProducts.filter(item => item.locationId === currentLocation.id);
     
     const productSelect = document.getElementById('saleProduct');
     if (productSelect) {
-        productSelect.innerHTML = '<option value="">Select product...</option>' +
-            warehouseItems.map(item => 
-                `<option value="${item.id}" data-price="${item.price}">${item.name} - ₦${item.price.toLocaleString()} (Stock: ${item.quantity})</option>`
+        productSelect.innerHTML = '<option value="">Choose product...</option>' +
+            locationItems.map(item => 
+                `<option value="${item.id}" data-price="${item.price}" data-stock="${item.quantity}">
+                    ${item.name} - Stock: ${item.quantity}
+                </option>`
             ).join('');
     }
-    
-    // Load sales history
-    const sales = getSales();
-    const mySales = sales.filter(s => s.warehouseId === currentWarehouse.id).slice(0, 20);
-    
-    const container = document.getElementById('salesList');
-    if (!container) return;
-    
-    if (mySales.length === 0) {
-        container.innerHTML = '<p style="color: var(--text-secondary); padding: 1rem;">No sales recorded yet</p>';
-        return;
-    }
-    
-    container.innerHTML = mySales.map(sale => `
-        <div class="sale-card">
-            <div class="sale-header">
-                <span class="sale-invoice">Invoice #${sale.invoiceNumber}</span>
-                <span class="sale-date">${formatDate(sale.date)}</span>
-            </div>
-            <div class="sale-details">
-                <p><strong>${sale.productName}</strong></p>
-                <p>Quantity: ${sale.quantity} × ${formatNaira(sale.unitPrice)} = <strong>${formatNaira(sale.totalAmount)}</strong></p>
-                <p>Customer: ${sale.customerName}</p>
-                ${sale.customerPhone ? `<p>Phone: ${sale.customerPhone}</p>` : ''}
-                ${sale.notes ? `<p class="sale-notes">${sale.notes}</p>` : ''}
-            </div>
-        </div>
-    `).join('');
 }
 
-// Handle Sale
-function handleSale(e) {
+// Handle Product Selection in Sale Form
+function handleProductSelection(e) {
+    const productId = parseInt(e.target.value);
+    
+    if (!productId) {
+        document.getElementById('productInfo').style.display = 'none';
+        document.getElementById('saleSummary').style.display = 'none';
+        selectedProduct = null;
+        return;
+    }
+    
+    const allProducts = getProducts();
+    selectedProduct = allProducts.find(p => p.id === productId);
+    
+    if (selectedProduct) {
+        document.getElementById('currentPrice').textContent = formatNaira(selectedProduct.price);
+        document.getElementById('stockAvailable').textContent = selectedProduct.quantity;
+        document.getElementById('productInfo').style.display = 'block';
+        
+        // Reset quantity
+        document.getElementById('saleQuantity').value = '';
+        document.getElementById('totalAmount').value = '';
+        document.getElementById('saleSummary').style.display = 'none';
+    }
+}
+
+// Calculate Sale Total
+function calculateSaleTotal() {
+    if (!selectedProduct) return;
+    
+    const quantity = parseInt(document.getElementById('saleQuantity').value) || 0;
+    
+    if (quantity > 0) {
+        const total = selectedProduct.price * quantity;
+        document.getElementById('totalAmount').value = formatNaira(total);
+        
+        // Show summary
+        document.getElementById('stockBefore').textContent = selectedProduct.quantity;
+        document.getElementById('quantitySold').textContent = quantity;
+        document.getElementById('stockAfter').textContent = Math.max(0, selectedProduct.quantity - quantity);
+        document.getElementById('summaryTotal').textContent = formatNaira(total);
+        document.getElementById('saleSummary').style.display = 'block';
+    } else {
+        document.getElementById('totalAmount').value = '';
+        document.getElementById('saleSummary').style.display = 'none';
+    }
+}
+
+// Handle Record Sale
+function handleRecordSale(e) {
     e.preventDefault();
     
-    const productId = parseInt(document.getElementById('saleProduct').value);
+    if (!selectedProduct) {
+        showNotification('Please select a product', 'error');
+        return;
+    }
+    
     const quantity = parseInt(document.getElementById('saleQuantity').value);
-    const customerName = document.getElementById('customerName').value;
-    const customerPhone = document.getElementById('customerPhone').value;
-    const notes = document.getElementById('saleNotes').value;
     
-    const inventory = getInventory();
-    const productIndex = inventory.findIndex(item => item.id === productId);
-    
-    if (productIndex === -1) {
-        showNotification('Product not found', 'error');
+    if (quantity > selectedProduct.quantity) {
+        showNotification('Insufficient stock!', 'error');
         return;
     }
     
-    const product = inventory[productIndex];
-    
-    if (product.quantity < quantity) {
-        showNotification('Insufficient stock', 'error');
-        return;
-    }
+    const stockBefore = selectedProduct.quantity;
+    const stockAfter = stockBefore - quantity;
     
     // Create sale record
     const sale = {
         id: Date.now(),
-        invoiceNumber: 'INV-' + Date.now(),
-        productId: productId,
-        productName: product.name,
+        invoiceNumber: `INV-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}-${String(Date.now()).slice(-6)}`,
+        productId: selectedProduct.id,
+        productName: selectedProduct.name,
         quantity: quantity,
-        unitPrice: product.price,
-        totalAmount: product.price * quantity,
-        customerName: customerName,
-        customerPhone: customerPhone,
-        notes: notes,
-        warehouseId: currentWarehouse.id,
+        unitPrice: selectedProduct.price,
+        totalAmount: selectedProduct.price * quantity,
+        customerName: document.getElementById('customerName').value,
+        customerPhone: document.getElementById('customerPhone').value || '',
+        notes: document.getElementById('saleNotes').value || '',
+        locationId: currentLocation.id,
+        locationName: currentLocation.name,
         soldBy: currentUser.name,
+        stockBefore: stockBefore,
+        stockAfter: stockAfter,
         date: new Date().toISOString()
     };
     
@@ -535,58 +397,84 @@ function handleSale(e) {
     sales.push(sale);
     saveSales(sales);
     
-    // Update stock
-    inventory[productIndex].quantity -= quantity;
-    saveInventory(inventory);
+    // Update product stock
+    const allProducts = getProducts();
+    const productIndex = allProducts.findIndex(p => p.id === selectedProduct.id);
+    if (productIndex !== -1) {
+        allProducts[productIndex].quantity = stockAfter;
+        saveProducts(allProducts);
+    }
     
     // Log activity
     logActivity({
         userId: currentUser.id,
         userName: currentUser.name,
+        locationId: currentLocation.id,
+        locationName: currentLocation.name,
         action: 'sale',
-        description: `Recorded sale of ${quantity} units of ${product.name} for ${formatNaira(sale.totalAmount)}`,
+        description: `Recorded sale: ${quantity}x ${selectedProduct.name} - ${formatNaira(sale.totalAmount)}`,
         timestamp: new Date().toISOString()
     });
     
-    showNotification(`Sale recorded successfully! Invoice: ${sale.invoiceNumber}`, 'success');
-    loadSales();
-    updateDashboardStats();
-    e.target.reset();
+    showNotification(`Sale recorded! Invoice: ${sale.invoiceNumber}`, 'success');
+    resetSaleForm();
+    showView('sales-history');
 }
 
-// Load Suppliers
-function loadSuppliers() {
-    const suppliers = getSuppliers();
-    const container = document.getElementById('suppliersGrid');
+// Reset Sale Form
+function resetSaleForm() {
+    document.getElementById('recordSaleForm').reset();
+    document.getElementById('productInfo').style.display = 'none';
+    document.getElementById('saleSummary').style.display = 'none';
+    document.getElementById('totalAmount').value = '';
+    selectedProduct = null;
+}
+
+// Load Sales History
+function loadSalesHistory() {
+    if (!currentLocation) return;
     
-    if (!container) return;
+    const sales = getSales();
+    const locationSales = sales.filter(s => s.locationId === currentLocation.id)
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
     
-    container.innerHTML = suppliers.map(supplier => `
-        <div class="supplier-card">
-            <div class="supplier-icon">
-                <i class="fas fa-truck"></i>
-            </div>
-            <h3>${supplier.name}</h3>
-            <p class="supplier-category"><i class="fas fa-tag"></i> ${supplier.category}</p>
-            <div class="supplier-details">
-                <p><i class="fas fa-user"></i> ${supplier.contact}</p>
-                <p><i class="fas fa-envelope"></i> ${supplier.email}</p>
-                <p><i class="fas fa-phone"></i> ${supplier.phone}</p>
-                <p><i class="fas fa-map-marker-alt"></i> ${supplier.address}</p>
-            </div>
-        </div>
+    const tbody = document.getElementById('salesTableBody');
+    if (!tbody) return;
+    
+    if (locationSales.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 2rem;">No sales recorded yet</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = locationSales.map(sale => `
+        <tr>
+            <td>${formatDateTime(sale.date)}</td>
+            <td><strong>${sale.invoiceNumber}</strong></td>
+            <td>${sale.productName}</td>
+            <td>${sale.customerName}</td>
+            <td>${sale.quantity}</td>
+            <td>${formatNaira(sale.unitPrice)}</td>
+            <td><strong>${formatNaira(sale.totalAmount)}</strong></td>
+            <td>${sale.stockBefore}</td>
+            <td>${sale.stockAfter}</td>
+        </tr>
     `).join('');
+    
+    // Update summary
+    const totalRevenue = locationSales.reduce((sum, s) => sum + s.totalAmount, 0);
+    document.getElementById('historySalesCount').textContent = locationSales.length;
+    document.getElementById('historyRevenue').textContent = formatNaira(totalRevenue);
 }
 
 // Search Handler
 function handleSearch(e) {
     const searchTerm = e.target.value.toLowerCase();
     if (!searchTerm) {
-        loadWarehouseInventory();
+        loadLocationProducts();
         return;
     }
     
-    const filtered = warehouseInventory.filter(item =>
+    const filtered = locationProducts.filter(item =>
         item.name.toLowerCase().includes(searchTerm) ||
         item.sku.toLowerCase().includes(searchTerm) ||
         item.category.toLowerCase().includes(searchTerm)
@@ -621,9 +509,15 @@ function formatNaira(amount) {
     return '₦' + amount.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-function formatDate(dateString) {
+function formatDateTime(dateString) {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-NG', { year: 'numeric', month: 'short', day: 'numeric' });
+    return date.toLocaleString('en-NG', { 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
 }
 
 function formatTime(dateString) {
@@ -639,17 +533,17 @@ function formatTime(dateString) {
     if (minutes < 60) return `${minutes}m ago`;
     if (hours < 24) return `${hours}h ago`;
     if (days < 7) return `${days}d ago`;
-    return formatDate(dateString);
+    return formatDateTime(dateString);
 }
 
 function getActivityIcon(action) {
     const icons = {
         login: 'fa-sign-in-alt',
         logout: 'fa-sign-out-alt',
+        product_add: 'fa-plus-circle',
         stock_update: 'fa-edit',
-        transfer: 'fa-exchange-alt',
         sale: 'fa-shopping-cart',
         default: 'fa-info-circle'
     };
-    return icons[action] || icons.default;
+    return icons[action] || icons.default';
 }
