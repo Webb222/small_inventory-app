@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Record Sale - Inventory System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <nav class="sidebar">
+            <div class="logo">
+                <h2>📦 Inventory</h2>
+                <p id="locationName">Location</p>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="worker.html">📊 Dashboard</a></li>
+                <li><a href="worker-products.html">📦 All Products</a></li>
+                <li><a href="worker-add-stock.html">➕ Add Stock</a></li>
+                <li><a href="worker-record-sale.html" class="active">💰 Record Sale</a></li>
+                <li><a href="worker-sales-history.html">📋 Sales History</a></li>
+                <li><a href="#" id="logoutBtn">🚪 Logout</a></li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <header class="header">
+                <div class="header-left">
+                    <h1>Record New Sale</h1>
+                </div>
+                <div class="user-info">
+                    <span id="userName">User</span>
+                    <span class="badge" id="userRole">Worker</span>
+                </div>
+            </header>
+
+            <div class="content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Sale Information</h3>
+                    </div>
+                    <form id="saleForm" class="form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="productSelect">Product *</label>
+                                <select id="productSelect" required>
+                                    <option value="">Select a product</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="customerName">Customer Name</label>
+                                <input type="text" id="customerName" placeholder="Enter customer name">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Available Stock</label>
+                                <input type="text" id="availableStock" readonly class="readonly-input">
+                            </div>
+                            <div class="form-group">
+                                <label>Unit Price</label>
+                                <input type="text" id="unitPrice" readonly class="readonly-input">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="quantity">Quantity *</label>
+                                <input type="number" id="quantity" min="1" placeholder="Enter quantity" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Total Amount</label>
+                                <input type="text" id="totalAmount" readonly class="readonly-input">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="notes">Notes (Optional)</label>
+                            <textarea id="notes" rows="3" placeholder="Add any additional notes about this sale"></textarea>
+                        </div>
+
+                        <div id="saleSummary" class="sale-summary" style="display: none;">
+                            <h4>Sale Summary</h4>
+                            <div class="summary-row">
+                                <span>Product:</span>
+                                <strong id="summaryProduct">-</strong>
+                            </div>
+                            <div class="summary-row">
+                                <span>Customer:</span>
+                                <strong id="summaryCustomer">-</strong>
+                            </div>
+                            <div class="summary-row">
+                                <span>Quantity:</span>
+                                <strong id="summaryQuantity">-</strong>
+                            </div>
+                            <div class="summary-row">
+                                <span>Stock Before Sale:</span>
+                                <strong id="summaryStockBefore">-</strong>
+                            </div>
+                            <div class="summary-row">
+                                <span>Stock After Sale:</span>
+                                <strong id="summaryStockAfter">-</strong>
+                            </div>
+                            <div class="summary-row total-row">
+                                <span>Total Amount:</span>
+                                <strong id="summaryTotal">-</strong>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" id="resetBtn">Reset</button>
+                            <button type="submit" class="btn btn-primary">Record Sale</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Recent Sales Today</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Invoice</th>
+                                    <th>Product</th>
+                                    <th>Customer</th>
+                                    <th>Qty</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentSalesTable">
+                                <tr>
+                                    <td colspan="6" class="no-data">No sales recorded today</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="auth.js"></script>
+    <script src="worker-record-sale.js"></script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Products - Inventory Pro</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-boxes"></i>
+                <span>Inventory Pro</span>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="worker.html" class="nav-item">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="worker-products.html" class="nav-item active">
+                <i class="fas fa-box"></i>
+                <span>All Products</span>
+            </a>
+            <a href="worker-add-stock.html" class="nav-item">
+                <i class="fas fa-plus-circle"></i>
+                <span>Add Stock</span>
+            </a>
+            <a href="worker-record-sale.html" class="nav-item">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Record Sale</span>
+            </a>
+            <a href="worker-sales-history.html" class="nav-item">
+                <i class="fas fa-history"></i>
+                <span>Sales History</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-info">
+                    <div class="user-name" id="userName">Worker</div>
+                    <div class="user-role" id="userWarehouse">Warehouse</div>
+                </div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="logout()" style="margin-top: 1rem; width: 100%;">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="globalSearch" placeholder="Search products, SKU..." class="global-search">
+            </div>
+
+            <div class="topbar-actions">
+                <div class="warehouse-badge">
+                    <i class="fas fa-warehouse"></i>
+                    <span id="topWarehouse">Loading...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Products View -->
+        <div class="content-area" style="display: block;">
+            <div class="content-header">
+                <div>
+                    <h1 class="page-title">All Products</h1>
+                    <p class="page-subtitle">Products available in your location</p>
+                </div>
+                <a href="worker-add-stock.html" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Add New Product
+                </a>
+            </div>
+
+            <div class="toolbar">
+                <div class="filter-group">
+                    <select class="filter-select" id="categoryFilter">
+                        <option value="">All Categories</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Furniture">Furniture</option>
+                        <option value="Clothing">Clothing</option>
+                        <option value="Food">Food</option>
+                        <option value="Office Supplies">Office Supplies</option>
+                    </select>
+                    
+                    <select class="filter-select" id="stockFilter">
+                        <option value="">All Stock Levels</option>
+                        <option value="low">Low Stock</option>
+                        <option value="medium">Medium Stock</option>
+                        <option value="high">In Stock</option>
+                    </select>
+
+                    <select class="filter-select" id="sortFilter">
+                        <option value="name-asc">Name (A-Z)</option>
+                        <option value="name-desc">Name (Z-A)</option>
+                        <option value="stock-low">Stock (Low to High)</option>
+                        <option value="stock-high">Stock (High to Low)</option>
+                        <option value="price-low">Price (Low to High)</option>
+                        <option value="price-high">Price (High to Low)</option>
+                    </select>
+                </div>
+
+                <div class="products-count">
+                    Total: <strong id="productsCount">0</strong> products
+                </div>
+            </div>
+
+            <div class="products-container grid-view" id="productsContainer">
+                <!-- Products will be inserted here -->
+            </div>
+        </div>
+    </main>
+
+    <script src="auth.js"></script>
+    <script src="data.js"></script>
+    <script src="worker-products.js"></script>
+</body>
+</html>

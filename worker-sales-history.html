@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales History - Inventory System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <nav class="sidebar">
+            <div class="logo">
+                <h2>📦 Inventory</h2>
+                <p id="locationName">Location</p>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="worker.html">📊 Dashboard</a></li>
+                <li><a href="worker-products.html">📦 All Products</a></li>
+                <li><a href="worker-add-stock.html">➕ Add Stock</a></li>
+                <li><a href="worker-record-sale.html">💰 Record Sale</a></li>
+                <li><a href="worker-sales-history.html" class="active">📋 Sales History</a></li>
+                <li><a href="#" id="logoutBtn">🚪 Logout</a></li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <header class="header">
+                <div class="header-left">
+                    <h1>Sales History</h1>
+                </div>
+                <div class="user-info">
+                    <span id="userName">User</span>
+                    <span class="badge" id="userRole">Worker</span>
+                </div>
+            </header>
+
+            <div class="content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Filter Sales</h3>
+                    </div>
+                    <div class="filters">
+                        <div class="filter-group">
+                            <label for="filterPeriod">Period</label>
+                            <select id="filterPeriod">
+                                <option value="all">All Time</option>
+                                <option value="today">Today</option>
+                                <option value="week">This Week</option>
+                                <option value="month">This Month</option>
+                                <option value="custom">Custom Range</option>
+                            </select>
+                        </div>
+                        <div class="filter-group" id="customDateGroup" style="display: none;">
+                            <label for="startDate">Start Date</label>
+                            <input type="date" id="startDate">
+                        </div>
+                        <div class="filter-group" id="customDateGroup2" style="display: none;">
+                            <label for="endDate">End Date</label>
+                            <input type="date" id="endDate">
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterProduct">Product</label>
+                            <select id="filterProduct">
+                                <option value="">All Products</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <button class="btn btn-primary" id="applyFilterBtn">Apply Filter</button>
+                            <button class="btn btn-secondary" id="resetFilterBtn">Reset</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Sales Summary</h3>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">📦</div>
+                            <div class="stat-info">
+                                <p class="stat-label">Total Sales</p>
+                                <h3 class="stat-value" id="totalSalesCount">0</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">💰</div>
+                            <div class="stat-info">
+                                <p class="stat-label">Total Revenue</p>
+                                <h3 class="stat-value" id="totalRevenue">₦0.00</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">📊</div>
+                            <div class="stat-info">
+                                <p class="stat-label">Items Sold</p>
+                                <h3 class="stat-value" id="totalItemsSold">0</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">📈</div>
+                            <div class="stat-info">
+                                <p class="stat-label">Avg Sale Value</p>
+                                <h3 class="stat-value" id="avgSaleValue">₦0.00</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>All Sales</h3>
+                        <button class="btn btn-secondary" id="exportBtn">📥 Export</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Invoice#</th>
+                                    <th>Product</th>
+                                    <th>Customer</th>
+                                    <th>Qty</th>
+                                    <th>Unit Price</th>
+                                    <th>Total</th>
+                                    <th>Stock Before</th>
+                                    <th>Stock After</th>
+                                    <th>Sold By</th>
+                                </tr>
+                            </thead>
+                            <tbody id="salesTable">
+                                <tr>
+                                    <td colspan="10" class="no-data">No sales found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="auth.js"></script>
+    <script src="worker-sales-history.js"></script>
+</body>
+</html>
