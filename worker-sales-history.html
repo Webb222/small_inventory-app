@@ -3,142 +3,220 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sales History - Inventory System</title>
+    <title>Sales History - OilPro Inventory</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-    <div class="container">
-        <nav class="sidebar">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
             <div class="logo">
-                <h2>🛢️ OilPro</h2>
-                <p id="locationName">Location</p>
+                <i class="fas fa-oil-can"></i>
+                <span>OilPro Inventory</span>
             </div>
-            <ul class="nav-menu">
-                <li><a href="worker.html">📊 Dashboard</a></li>
-                <li><a href="worker-products.html">📦 All Products</a></li>
-                <li><a href="worker-add-stock.html">➕ Add New Product</a></li>
-                <li><a href="worker-record-sale.html">💰 Record Sale</a></li>
-                <li><a href="worker-sales-history.html" class="active">📋 Sales History</a></li>
-                <li><a href="#" id="logoutBtn">🚪 Logout</a></li>
-            </ul>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="worker.html" class="nav-item">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="worker-products.html" class="nav-item">
+                <i class="fas fa-box"></i>
+                <span>All Products</span>
+            </a>
+            <a href="worker-add-stock.html" class="nav-item">
+                <i class="fas fa-plus-circle"></i>
+                <span>Add New Product</span>
+            </a>
+            <a href="worker-record-sale.html" class="nav-item">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Record Sale</span>
+            </a>
+            <a href="worker-sales-history.html" class="nav-item active">
+                <i class="fas fa-history"></i>
+                <span>Sales History</span>
+            </a>
         </nav>
 
-        <main class="main-content">
-            <header class="header">
-                <div class="header-left">
-                    <h1>Sales History</h1>
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar">
+                    <i class="fas fa-user"></i>
                 </div>
                 <div class="user-info">
-                    <span id="userName">User</span>
-                    <span class="badge" id="userRole">Worker</span>
+                    <div class="user-name" id="userName">Worker</div>
+                    <div class="user-role" id="userWarehouse">Warehouse</div>
                 </div>
-            </header>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="logout()" style="margin-top: 1rem; width: 100%;">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </button>
+        </div>
+    </aside>
 
-            <div class="content">
-                <div class="card">
-                    <div class="card-header">
-                        <h3>Filter Sales</h3>
-                    </div>
-                    <div class="filters">
-                        <div class="filter-group">
-                            <label for="filterPeriod">Period</label>
-                            <select id="filterPeriod">
-                                <option value="all">All Time</option>
-                                <option value="today">Today</option>
-                                <option value="week">This Week</option>
-                                <option value="month">This Month</option>
-                                <option value="custom">Custom Range</option>
-                            </select>
-                        </div>
-                        <div class="filter-group" id="customDateGroup" style="display: none;">
-                            <label for="startDate">Start Date</label>
-                            <input type="date" id="startDate">
-                        </div>
-                        <div class="filter-group" id="customDateGroup2" style="display: none;">
-                            <label for="endDate">End Date</label>
-                            <input type="date" id="endDate">
-                        </div>
-                        <div class="filter-group">
-                            <label for="filterProduct">Product</label>
-                            <select id="filterProduct">
-                                <option value="">All Products</option>
-                            </select>
-                        </div>
-                        <div class="filter-group">
-                            <button class="btn btn-primary" id="applyFilterBtn">Apply Filter</button>
-                            <button class="btn btn-secondary" id="resetFilterBtn">Reset</button>
-                        </div>
-                    </div>
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="page-breadcrumb">
+                <a href="worker.html" style="color: var(--text-secondary); text-decoration: none;">Dashboard</a>
+                <i class="fas fa-chevron-right" style="font-size: 0.75rem; margin: 0 0.5rem;"></i>
+                <span>Sales History</span>
+            </div>
+
+            <div class="topbar-actions">
+                <div class="warehouse-badge">
+                    <i class="fas fa-warehouse"></i>
+                    <span id="topWarehouse">Loading...</span>
                 </div>
+            </div>
+        </header>
 
-                <div class="card">
-                    <div class="card-header">
-                        <h3>Sales Summary</h3>
-                    </div>
-                    <div class="stats-grid">
-                        <div class="stat-card">
-                            <div class="stat-icon">📦</div>
-                            <div class="stat-info">
-                                <p class="stat-label">Total Sales</p>
-                                <h3 class="stat-value" id="totalSalesCount">0</h3>
-                            </div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-icon">💰</div>
-                            <div class="stat-info">
-                                <p class="stat-label">Total Revenue</p>
-                                <h3 class="stat-value" id="totalRevenue">₦0.00</h3>
-                            </div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-icon">📊</div>
-                            <div class="stat-info">
-                                <p class="stat-label">Items Sold</p>
-                                <h3 class="stat-value" id="totalItemsSold">0</h3>
-                            </div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-icon">📈</div>
-                            <div class="stat-info">
-                                <p class="stat-label">Avg Sale Value</p>
-                                <h3 class="stat-value" id="avgSaleValue">₦0.00</h3>
-                            </div>
-                        </div>
-                    </div>
+        <!-- Sales History View -->
+        <div class="content-area" style="display: block;">
+            <div class="content-header">
+                <div>
+                    <h1 class="page-title">Sales History</h1>
+                    <p class="page-subtitle">View and analyze all sales transactions</p>
                 </div>
+            </div>
 
-                <div class="card">
-                    <div class="card-header">
-                        <h3>All Sales</h3>
-                        <button class="btn btn-secondary" id="exportBtn">📥 Export</button>
+            <!-- Filter Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-filter"></i> Filter Sales</h3>
+                </div>
+                <div class="filters" style="padding: 1.5rem;">
+                    <div class="filter-group">
+                        <label for="filterPeriod">Period</label>
+                        <select id="filterPeriod">
+                            <option value="all">All Time</option>
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                            <option value="custom">Custom Range</option>
+                        </select>
                     </div>
-                    <div class="table-responsive">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Date</th>
-                                    <th>Invoice#</th>
-                                    <th>Product</th>
-                                    <th>Customer</th>
-                                    <th>Qty</th>
-                                    <th>Unit Price</th>
-                                    <th>Total</th>
-                                    <th>Stock Before</th>
-                                    <th>Stock After</th>
-                                    <th>Sold By</th>
-                                </tr>
-                            </thead>
-                            <tbody id="salesTable">
-                                <tr>
-                                    <td colspan="10" class="no-data">No sales found</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="filter-group" id="customDateGroup" style="display: none;">
+                        <label for="startDate">Start Date</label>
+                        <input type="date" id="startDate">
+                    </div>
+                    <div class="filter-group" id="customDateGroup2" style="display: none;">
+                        <label for="endDate">End Date</label>
+                        <input type="date" id="endDate">
+                    </div>
+                    <div class="filter-group">
+                        <label for="filterProduct">Product</label>
+                        <select id="filterProduct">
+                            <option value="">All Products</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <button class="btn btn-primary" id="applyFilterBtn" style="margin-top: 1.75rem;">
+                            <i class="fas fa-search"></i> Apply
+                        </button>
+                        <button class="btn btn-secondary" id="resetFilterBtn" style="margin-top: 1.75rem;">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
                     </div>
                 </div>
             </div>
-        </main>
-    </div>
+
+            <!-- Summary Cards -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-chart-bar"></i> Sales Summary</h3>
+                </div>
+                <div class="stats-grid" style="padding: 1.5rem;">
+                    <div class="stat-card">
+                        <div class="stat-icon purple">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div class="stat-details">
+                            <span class="stat-label">Total Sales</span>
+                            <span class="stat-value" id="totalSalesCount">0</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="fas fa-naira-sign"></i>
+                        </div>
+                        <div class="stat-details">
+                            <span class="stat-label">Total Revenue</span>
+                            <span class="stat-value" id="totalRevenue">₦0.00</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon orange">
+                            <i class="fas fa-boxes"></i>
+                        </div>
+                        <div class="stat-details">
+                            <span class="stat-label">Items Sold</span>
+                            <span class="stat-value" id="totalItemsSold">0</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-details">
+                            <span class="stat-label">Avg Sale Value</span>
+                            <span class="stat-value" id="avgSaleValue">₦0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sales Table -->
+            <div class="card">
+                <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3><i class="fas fa-list"></i> All Sales</h3>
+                    <button class="btn btn-secondary" id="exportBtn">
+                        <i class="fas fa-download"></i> Export CSV
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Invoice#</th>
+                                <th>Product</th>
+                                <th>Customer</th>
+                                <th>Qty</th>
+                                <th>Unit Price</th>
+                                <th>Total</th>
+                                <th>Stock Before</th>
+                                <th>Stock After</th>
+                                <th>Sold By</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salesTable">
+                            <tr>
+                                <td colspan="10" style="text-align: center; padding: 3rem; color: var(--text-tertiary);">
+                                    <i class="fas fa-inbox" style="font-size: 3rem; display: block; margin-bottom: 1rem; opacity: 0.3;"></i>
+                                    No sales found
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
 
     <script src="data.js"></script>
     <script src="auth.js"></script>

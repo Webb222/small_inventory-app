@@ -18,8 +18,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
 function loadUserInfo() {
     document.getElementById('userName').textContent = user.username;
-    document.getElementById('userRole').textContent = user.role;
-    document.getElementById('locationName').textContent = user.locationName;
+    document.getElementById('userWarehouse').textContent = user.locationName;
+    document.getElementById('topWarehouse').textContent = user.locationName;
 }
 
 function loadAllSales() {
@@ -64,11 +64,7 @@ function setupEventListeners() {
     // Export button
     document.getElementById('exportBtn').addEventListener('click', exportSales);
 
-    // Logout
-    document.getElementById('logoutBtn').addEventListener('click', function(e) {
-        e.preventDefault();
-        logout();
-    });
+    // Note: Logout button uses inline onclick handler in HTML
 }
 
 function applyFilters() {
