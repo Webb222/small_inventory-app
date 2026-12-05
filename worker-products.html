@@ -83,10 +83,10 @@
 
         <!-- Products View -->
         <div class="content-area" style="display: block;">
-            <div class="content-header">
+            <div class="content-header" style="margin-bottom: 1rem;">
                 <div>
-                    <h1 class="page-title">All Products</h1>
-                    <p class="page-subtitle">Products available in your location</p>
+                    <h1 class="page-title" style="margin-bottom: 0.25rem;">All Products</h1>
+                    <p class="page-subtitle" style="margin: 0;">Products available in your location</p>
                 </div>
                 <a href="worker-add-stock.html" class="btn btn-primary">
                     <i class="fas fa-plus"></i>
@@ -94,9 +94,9 @@
                 </a>
             </div>
 
-            <div class="toolbar">
-                <div class="filter-group">
-                    <select class="filter-select" id="categoryFilter">
+            <div class="toolbar" style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+                <div class="filter-group" style="display: flex; gap: 0.75rem; flex-wrap: wrap; flex: 1;">
+                    <select class="filter-select" id="categoryFilter" style="min-width: 150px;">
                         <option value="">All Categories</option>
                         <option value="Lubricant Oil">Lubricant Oil</option>
                         <option value="Engine Oil">Engine Oil</option>
@@ -111,14 +111,14 @@
                         <option value="Other">Other</option>
                     </select>
                     
-                    <select class="filter-select" id="stockFilter">
+                    <select class="filter-select" id="stockFilter" style="min-width: 150px;">
                         <option value="">All Stock Levels</option>
-                        <option value="low">Low Stock</option>
-                        <option value="medium">Medium Stock</option>
-                        <option value="high">In Stock</option>
+                        <option value="In Stock">In Stock</option>
+                        <option value="Low Stock">Low Stock</option>
+                        <option value="Out of Stock">Out of Stock</option>
                     </select>
 
-                    <select class="filter-select" id="sortFilter">
+                    <select class="filter-select" id="sortFilter" style="min-width: 150px;">
                         <option value="name-asc">Name (A-Z)</option>
                         <option value="name-desc">Name (Z-A)</option>
                         <option value="stock-low">Stock (Low to High)</option>
@@ -128,8 +128,8 @@
                     </select>
                 </div>
 
-                <div class="products-count">
-                    Total: <strong id="productsCount">0</strong> products
+                <div class="products-count" style="font-size: 0.9rem; color: var(--text-secondary); white-space: nowrap;">
+                    Total: <strong id="productsCount" style="color: var(--primary);">0</strong> products
                 </div>
             </div>
 
