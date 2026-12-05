@@ -25,7 +25,7 @@
                 <i class="fas fa-th-large"></i>
                 <span>Dashboard</span>
             </a>
-            <a href="#" class="nav-item" data-view="dashboard">
+            <a href="#" class="nav-item" data-view="products">
                 <i class="fas fa-box"></i>
                 <span>Products</span>
             </a>
@@ -190,6 +190,41 @@
             <!-- Products Grid -->
             <div class="products-container grid-view" id="productsContainer">
                 <!-- Products will be inserted here dynamically -->
+            </div>
+        </div>
+
+        <!-- Products View -->
+        <div class="content-area" id="productsView" style="display: none;">
+            <div class="content-header">
+                <div>
+                    <h1 class="page-title">Products by Location</h1>
+                    <p class="page-subtitle">View and manage products across all locations</p>
+                </div>
+            </div>
+
+            <!-- Location Filter -->
+            <div class="toolbar" style="margin-bottom: 1.5rem;">
+                <select class="filter-select" id="locationFilterProducts" style="padding: 0.65rem 1rem; border-radius: 8px; font-size: 0.95rem; min-width: 200px;">
+                    <option value="">All Locations</option>
+                </select>
+            </div>
+
+            <!-- Location Summary Stats -->
+            <div class="stats-grid" id="locationStatsGrid" style="margin-bottom: 2rem;">
+                <!-- Stats will be inserted here -->
+            </div>
+
+            <!-- Products List -->
+            <div class="card">
+                <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3 class="section-title"><i class="fas fa-box-open"></i> <span id="productsLocationTitle">All Products</span></h3>
+                    <div style="color: var(--text-secondary); font-size: 0.9rem;">
+                        Total: <strong id="locationProductCount" style="color: var(--primary);">0</strong> products
+                    </div>
+                </div>
+                <div class="products-container grid-view" id="locationProductsContainer">
+                    <!-- Products will be inserted here -->
+                </div>
             </div>
         </div>
     </main>

@@ -91,11 +91,137 @@ function showView(viewName) {
         view.style.display = 'block';
         
         // Load data for specific views
-        if (viewName === 'products' || viewName === 'dashboard') {
+        if (viewName === 'products') {
+            loadProductsView();
+        } else if (viewName === 'dashboard') {
             renderProducts();
             updateStatistics();
         }
     }
+}
+
+// Load Products View
+function loadProductsView() {
+    const locations = getLocations();
+    
+    // Populate location filter
+    const locationFilter = document.getElementById('locationFilterProducts');
+    if (locationFilter && locationFilter.options.length === 1) {
+        locations.forEach(loc => {
+            const option = document.createElement('option');
+            option.value = loc.id;
+            option.textContent = loc.name;
+            locationFilter.appendChild(option);
+        });
+        
+        // Add event listener
+        locationFilter.addEventListener('change', filterProductsByLocation);
+    }
+    
+    // Load all products initially
+    filterProductsByLocation();
+}
+
+// Filter Products by Location
+function filterProductsByLocation() {
+    const locationId = document.getElementById('locationFilterProducts').value;
+    const products = getProducts();
+    
+    let filteredProducts = products;
+    let locationName = 'All Locations';
+    
+    if (locationId) {
+        filteredProducts = products.filter(p => p.locationId === parseInt(locationId));
+        const location = getLocations().find(l => l.id === parseInt(locationId));
+        locationName = location ? location.name : 'Selected Location';
+    }
+    
+    // Update title
+    document.getElementById('productsLocationTitle').textContent = `${locationName} Products`;
+    document.getElementById('locationProductCount').textContent = filteredProducts.length;
+    
+    // Update location stats
+    updateLocationStats(filteredProducts, locationId);
+    
+    // Render products
+    renderLocationProducts(filteredProducts);
+}
+
+// Update Location Stats
+function updateLocationStats(products, locationId) {
+    const totalProducts = products.length;
+    const totalStock = products.reduce((sum, p) => sum + p.quantity, 0);
+    const lowStockCount = products.filter(p => p.quantity <= (p.reorderLevel || 5)).length;
+    const totalValue = products.reduce((sum, p) => sum + (p.price * p.quantity), 0);
+    
+    const statsGrid = document.getElementById('locationStatsGrid');
+    statsGrid.innerHTML = `
+        <div class="stat-card">
+            <div class="stat-icon purple">
+                <i class="fas fa-box"></i>
+            </div>
+            <div class="stat-details">
+                <span class="stat-label">Total Products</span>
+                <span class="stat-value">${totalProducts}</span>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon orange">
+                <i class="fas fa-cubes"></i>
+            </div>
+            <div class="stat-details">
+                <span class="stat-label">Total Stock Units</span>
+                <span class="stat-value">${totalStock}</span>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon ${lowStockCount > 0 ? 'red' : 'green'}">
+                <i class="fas fa-${lowStockCount > 0 ? 'exclamation-triangle' : 'check-circle'}"></i>
+            </div>
+            <div class="stat-details">
+                <span class="stat-label">Low Stock Items</span>
+                <span class="stat-value ${lowStockCount > 0 ? 'alert' : ''}">${lowStockCount}</span>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <i class="fas fa-naira-sign"></i>
+            </div>
+            <div class="stat-details">
+                <span class="stat-label">Total Inventory Value</span>
+                <span class="stat-value">${formatNaira(totalValue)}</span>
+            </div>
+        </div>
+    `;
+}
+
+// Render Location Products
+function renderLocationProducts(products) {
+    const container = document.getElementById('locationProductsContainer');
+    
+    if (products.length === 0) {
+        container.innerHTML = `
+            <div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-tertiary);">
+                <i class="fas fa-box-open" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                <p>No products found for this location.</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = products.map(product => createProductCard(product)).join('');
+    
+    // Add event listeners for edit/delete buttons
+    container.querySelectorAll('[data-edit]').forEach(btn => {
+        btn.addEventListener('click', () => openEditModal(btn.dataset.edit));
+    });
+    
+    container.querySelectorAll('[data-delete]').forEach(btn => {
+        btn.addEventListener('click', () => deleteProduct(btn.dataset.delete));
+    });
 }
 
 // Toggle Sidebar (Mobile)
