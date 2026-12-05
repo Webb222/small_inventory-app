@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', function() {
 function loadUserInfo() {
     document.getElementById('userName').textContent = user.username;
     document.getElementById('userRole').textContent = user.role;
-    document.getElementById('locationName').textContent = getLocations().find(l => l.id === userLocation)?.name || 'Unknown';
+    document.getElementById('locationName').textContent = user.locationName;
 }
 
 function loadProducts() {
