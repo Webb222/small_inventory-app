@@ -23,7 +23,6 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // Load dashboard data
     updateDashboardStats();
-    loadRecentActivity();
 });
 
 // Setup Event Listeners
@@ -63,61 +62,6 @@ function updateDashboardStats() {
         s.date.startsWith(today)
     ).length;
     document.getElementById('todaySales').textContent = todaySales;
-}
-
-// Load Recent Activity
-function loadRecentActivity() {
-    const logs = getActivityLogs()
-        .filter(log => log.locationId === currentUser.locationId)
-        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
-        .slice(0, 10);
-    
-    const container = document.getElementById('recentActivity');
-    
-    if (logs.length === 0) {
-        container.innerHTML = '<div class="activity-item"><p style="color: var(--text-tertiary); text-align: center;">No recent activity</p></div>';
-        return;
-    }
-    
-    container.innerHTML = logs.map(log => {
-        const date = new Date(log.timestamp);
-        const timeStr = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-        const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-        
-        let icon = 'fa-info-circle';
-        let color = 'var(--primary)';
-        
-        switch(log.type) {
-            case 'sale':
-                icon = 'fa-shopping-cart';
-                color = 'var(--green)';
-                break;
-            case 'stock_addition':
-                icon = 'fa-plus-circle';
-                color = 'var(--blue)';
-                break;
-            case 'product_add':
-                icon = 'fa-box';
-                color = 'var(--purple)';
-                break;
-            case 'stock_update':
-                icon = 'fa-edit';
-                color = 'var(--orange)';
-                break;
-        }
-        
-        return `
-            <div class="activity-item">
-                <div class="activity-icon" style="background: ${color}20; color: ${color};">
-                    <i class="fas ${icon}"></i>
-                </div>
-                <div class="activity-details">
-                    <p class="activity-action">${log.action}</p>
-                    <p class="activity-meta">${log.user} • ${dateStr} at ${timeStr}</p>
-                </div>
-            </div>
-        `;
-    }).join('');
 }
 
 // Handle Search
