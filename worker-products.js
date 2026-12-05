@@ -111,8 +111,11 @@ function getStockStatus(product) {
 }
 
 function setupEventListeners() {
-    // Search
-    document.getElementById('searchInput').addEventListener('input', filterProducts);
+    // Search (optional - might not exist on all pages)
+    const searchInput = document.getElementById('globalSearch');
+    if (searchInput) {
+        searchInput.addEventListener('input', filterProducts);
+    }
     
     // Category filter
     document.getElementById('categoryFilter').addEventListener('change', filterProducts);
@@ -124,7 +127,8 @@ function setupEventListeners() {
 }
 
 function filterProducts() {
-    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const searchInput = document.getElementById('globalSearch');
+    const searchTerm = searchInput ? searchInput.value.toLowerCase() : '';
     const categoryFilter = document.getElementById('categoryFilter').value;
     const stockFilter = document.getElementById('stockFilter').value;
     
