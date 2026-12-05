@@ -131,9 +131,9 @@ function recordSale() {
         return;
     }
 
-    // Get product details
+    // Get product details - compare as strings to handle both string and number IDs
     const products = getProducts();
-    const product = products.find(p => p.id === productId);
+    const product = products.find(p => String(p.id) === String(productId));
     
     if (!product) {
         alert('Product not found');
