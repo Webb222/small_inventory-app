@@ -88,6 +88,16 @@ const DEMO_USERS = [
 
 // Initialize data in localStorage if not exists
 function initializeData() {
+    // Check if we need to do a fresh start (clear old demo data)
+    const needsReset = localStorage.getItem('system_version') !== '2.0_oilpro';
+    
+    if (needsReset) {
+        // Clear all old data
+        localStorage.clear();
+        // Set new version
+        localStorage.setItem('system_version', '2.0_oilpro');
+    }
+    
     // Locations (hardcoded, stored for reference)
     if (!localStorage.getItem('locations')) {
         localStorage.setItem('locations', JSON.stringify(LOCATIONS));
