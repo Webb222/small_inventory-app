@@ -54,8 +54,8 @@ function loadProducts() {
         const stockStatus = getStockStatus(product);
         return `
             <div class="product-card" style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; transition: var(--transition); cursor: pointer;">
-                <div class="product-image" style="width: 100%; height: 100px; overflow: hidden; background: var(--bg-tertiary);">
-                    <img src="${product.image}" alt="${product.name}" style="width: 100%; height: 100%; object-fit: cover;">
+                <div class="product-image" style="width: 100%; height: 120px; overflow: hidden; background: var(--bg-tertiary);">
+                    <img src="${product.image}" alt="${product.name}" style="width: 100%; height: 100%; object-fit: cover; object-position: center center;">
                 </div>
                 <div class="product-info" style="padding: 0.65rem;">
                     <h4 style="margin: 0 0 0.3rem 0; font-size: 0.85rem; color: var(--text-primary); font-weight: 600; line-height: 1.2;">${product.name}</h4>
