@@ -16,12 +16,13 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api/v1"
     PROJECT_NAME: str = "OilPro Inventory API"
     
-    # CORS
-    ALLOWED_ORIGINS: List[str] = [
-        "http://localhost:3000",
-        "http://localhost:5173",
-        "https://smallinventory-app.vercel.app"
-    ]
+    # CORS - parse comma-separated string
+    ALLOWED_ORIGINS: str = "http://localhost:3000,http://localhost:5173,https://smallinventory-app.vercel.app"
+    
+    @property
+    def allowed_origins_list(self) -> List[str]:
+        """Convert comma-separated string to list"""
+        return [origin.strip() for origin in self.ALLOWED_ORIGINS.split(",")]
     
     class Config:
         env_file = ".env"
