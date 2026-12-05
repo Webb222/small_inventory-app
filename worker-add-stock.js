@@ -20,6 +20,9 @@ function loadUserInfo() {
 }
 
 function setupEventListeners() {
+    // Auto-generate SKU when category changes
+    document.getElementById('productCategory').addEventListener('change', generateSKU);
+    
     // Image file selection
     document.getElementById('productImage').addEventListener('change', function(e) {
         const file = e.target.files[0];
@@ -52,23 +55,66 @@ function setupEventListeners() {
     document.getElementById('resetBtn').addEventListener('click', function() {
         document.getElementById('addStockForm').reset();
         document.getElementById('imagePreview').style.display = 'none';
+        document.getElementById('productSKU').value = '';
         selectedImageBase64 = null;
     });
 
     // Note: Logout button uses inline onclick handler in HTML
 }
 
+function generateSKU() {
+    const category = document.getElementById('productCategory').value;
+    
+    if (!category) {
+        document.getElementById('productSKU').value = '';
+        return;
+    }
+    
+    // Get location prefix based on user location
+    const locationPrefixes = {
+        'otun': 'OTN',
+        'ikere': 'IKR',
+        'ado': 'ADO',
+        'oye': 'OYE'
+    };
+    
+    const locationPrefix = locationPrefixes[userLocation] || 'LOC';
+    
+    // Get category prefix (first 3 letters)
+    const categoryPrefix = category.substring(0, 3).toUpperCase();
+    
+    // Count existing products in this category at this location
+    const products = getProducts().filter(p => 
+        p.locationId === userLocation && 
+        p.category === category
+    );
+    
+    // Generate sequential number (pad with zeros)
+    const sequenceNumber = String(products.length + 1).padStart(3, '0');
+    
+    // Final SKU format: LOCATION-CATEGORY-NUMBER (e.g., OTN-ENG-001)
+    const sku = `${locationPrefix}-${categoryPrefix}-${sequenceNumber}`;
+    
+    document.getElementById('productSKU').value = sku;
+}
+
 function addProduct() {
     const productName = document.getElementById('productName').value.trim();
-    const productSKU = document.getElementById('productSKU').value.trim();
+    let productSKU = document.getElementById('productSKU').value.trim();
     const productCategory = document.getElementById('productCategory').value;
     const productPrice = parseFloat(document.getElementById('productPrice').value);
     const productQuantity = parseInt(document.getElementById('productQuantity').value);
     const productMinStock = parseInt(document.getElementById('productMinStock').value);
     
-    if (!productName || !productSKU || !productCategory || isNaN(productPrice) || isNaN(productQuantity)) {
+    if (!productName || !productCategory || isNaN(productPrice) || isNaN(productQuantity)) {
         alert('Please fill in all required fields correctly');
         return;
+    }
+    
+    // Auto-generate SKU if empty
+    if (!productSKU) {
+        generateSKU();
+        productSKU = document.getElementById('productSKU').value.trim();
     }
 
     // Check if SKU already exists
