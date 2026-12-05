@@ -1304,6 +1304,8 @@ body {
     gap: 1rem;
     cursor: pointer;
     transition: var(--transition);
+    text-decoration: none;
+    color: inherit;
 }
 
 .action-card:hover {

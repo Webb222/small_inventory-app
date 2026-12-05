@@ -21,23 +21,23 @@
         </div>
         
         <nav class="sidebar-nav">
-            <a href="#" class="nav-item active" data-view="dashboard">
+            <a href="worker.html" class="nav-item active">
                 <i class="fas fa-th-large"></i>
                 <span>Dashboard</span>
             </a>
-            <a href="#" class="nav-item" data-view="products">
+            <a href="worker-products.html" class="nav-item">
                 <i class="fas fa-box"></i>
                 <span>All Products</span>
             </a>
-            <a href="#" class="nav-item" data-view="add-stock">
+            <a href="worker-add-stock.html" class="nav-item">
                 <i class="fas fa-plus-circle"></i>
                 <span>Add Stock</span>
             </a>
-            <a href="#" class="nav-item" data-view="record-sale">
+            <a href="worker-record-sale.html" class="nav-item">
                 <i class="fas fa-shopping-cart"></i>
                 <span>Record Sale</span>
             </a>
-            <a href="#" class="nav-item" data-view="sales-history">
+            <a href="worker-sales-history.html" class="nav-item">
                 <i class="fas fa-history"></i>
                 <span>Sales History</span>
             </a>
@@ -137,22 +137,22 @@
             <div class="quick-actions">
                 <h3 class="section-title"><i class="fas fa-bolt"></i> Quick Actions</h3>
                 <div class="action-grid">
-                    <button class="action-card" onclick="showView('add-stock')">
+                    <a href="worker-add-stock.html" class="action-card">
                         <i class="fas fa-plus-circle"></i>
                         <span>Add Stock</span>
-                    </button>
-                    <button class="action-card" onclick="showView('record-sale')">
+                    </a>
+                    <a href="worker-record-sale.html" class="action-card">
                         <i class="fas fa-shopping-cart"></i>
                         <span>Record Sale</span>
-                    </button>
-                    <button class="action-card" onclick="showView('products')">
+                    </a>
+                    <a href="worker-products.html" class="action-card">
                         <i class="fas fa-box"></i>
                         <span>View Products</span>
-                    </button>
-                    <button class="action-card" onclick="showView('sales-history')">
+                    </a>
+                    <a href="worker-sales-history.html" class="action-card">
                         <i class="fas fa-history"></i>
                         <span>Sales History</span>
-                    </button>
+                    </a>
                 </div>
             </div>
 
@@ -161,302 +161,6 @@
                 <h3 class="section-title"><i class="fas fa-history"></i> Recent Activity</h3>
                 <div class="activity-list" id="recentActivity">
                     <!-- Activity items will be inserted here -->
-                </div>
-            </div>
-        </div>
-
-        <!-- Products View -->
-        <div class="content-area" id="productsView">
-            <div class="content-header">
-                <div>
-                    <h1 class="page-title">All Products</h1>
-                    <p class="page-subtitle">Products available in your location</p>
-                </div>
-            </div>
-
-            <div class="toolbar">
-                <div class="filter-group">
-                    <select class="filter-select" id="categoryFilter">
-                        <option value="">All Categories</option>
-                        <option value="Electronics">Electronics</option>
-                        <option value="Furniture">Furniture</option>
-                        <option value="Clothing">Clothing</option>
-                        <option value="Food">Food</option>
-                        <option value="Office Supplies">Office Supplies</option>
-                    </select>
-                    
-                    <select class="filter-select" id="stockFilter">
-                        <option value="">All Stock Levels</option>
-                        <option value="low">Low Stock</option>
-                        <option value="medium">Medium Stock</option>
-                        <option value="high">In Stock</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="products-container grid-view" id="productsContainer">
-                <!-- Products will be inserted here -->
-            </div>
-        </div>
-
-        <!-- Add Stock View -->
-        <div class="content-area" id="add-stockView">
-            <div class="content-header">
-                <div>
-                    <h1 class="page-title">Add New Product</h1>
-                    <p class="page-subtitle">Add a new product to your location's inventory</p>
-                </div>
-            </div>
-
-            <div class="form-card">
-                <form id="addStockForm">
-                    <div class="form-section">
-                        <h3 class="section-title">Product Information</h3>
-                        
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="newProductName">
-                                    <i class="fas fa-tag"></i>
-                                    Product Name
-                                </label>
-                                <input type="text" id="newProductName" placeholder="e.g., Laptop HP ProBook" required>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="newProductSKU">
-                                    <i class="fas fa-barcode"></i>
-                                    SKU Code
-                                </label>
-                                <input type="text" id="newProductSKU" placeholder="e.g., LAG-LAP-001" required>
-                            </div>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="newProductCategory">
-                                    <i class="fas fa-folder"></i>
-                                    Category
-                                </label>
-                                <select id="newProductCategory" required>
-                                    <option value="">Select Category</option>
-                                    <option value="Electronics">Electronics</option>
-                                    <option value="Furniture">Furniture</option>
-                                    <option value="Clothing">Clothing</option>
-                                    <option value="Food">Food</option>
-                                    <option value="Office Supplies">Office Supplies</option>
-                                </select>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="newProductPrice">
-                                    <i class="fas fa-naira-sign"></i>
-                                    Price (Naira)
-                                </label>
-                                <input type="number" id="newProductPrice" placeholder="0.00" step="0.01" min="0" required>
-                            </div>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="newProductQuantity">
-                                    <i class="fas fa-cubes"></i>
-                                    Initial Quantity
-                                </label>
-                                <input type="number" id="newProductQuantity" placeholder="0" min="1" required>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="newProductMinStock">
-                                    <i class="fas fa-bell"></i>
-                                    Minimum Stock Alert
-                                </label>
-                                <input type="number" id="newProductMinStock" placeholder="5" min="0" value="5" required>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="newProductImage">
-                                <i class="fas fa-image"></i>
-                                Product Image URL (Optional)
-                            </label>
-                            <input type="url" id="newProductImage" placeholder="https://example.com/image.jpg">
-                        </div>
-                    </div>
-
-                    <div class="form-actions">
-                        <button type="button" class="btn btn-secondary" onclick="showView('dashboard')">
-                            <i class="fas fa-times"></i>
-                            Cancel
-                        </button>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-plus"></i>
-                            Add Product
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <!-- Record Sale View -->
-        <div class="content-area" id="record-saleView">
-            <div class="content-header">
-                <div>
-                    <h1 class="page-title">Record Sale</h1>
-                    <p class="page-subtitle">Record a new sale transaction</p>
-                </div>
-            </div>
-
-            <div class="form-card">
-                <form id="recordSaleForm">
-                    <div class="form-section">
-                        <h3 class="section-title">Sale Information</h3>
-                        
-                        <div class="form-group">
-                            <label for="saleProduct">
-                                <i class="fas fa-box"></i>
-                                Select Product
-                            </label>
-                            <select id="saleProduct" required>
-                                <option value="">Choose product...</option>
-                            </select>
-                        </div>
-
-                        <div class="product-info" id="productInfo" style="display: none;">
-                            <div class="info-grid">
-                                <div class="info-item">
-                                    <span class="info-label">Current Price:</span>
-                                    <span class="info-value" id="currentPrice">₦0</span>
-                                </div>
-                                <div class="info-item">
-                                    <span class="info-label">Stock Available:</span>
-                                    <span class="info-value" id="stockAvailable">0</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="saleQuantity">
-                                    <i class="fas fa-shopping-cart"></i>
-                                    Quantity Sold
-                                </label>
-                                <input type="number" id="saleQuantity" placeholder="0" min="1" required>
-                            </div>
-
-                            <div class="form-group">
-                                <label>
-                                    <i class="fas fa-calculator"></i>
-                                    Total Amount
-                                </label>
-                                <input type="text" id="totalAmount" readonly style="font-weight: 700; font-size: 1.125rem; background: var(--primary-light); color: var(--primary);">
-                            </div>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="customerName">
-                                    <i class="fas fa-user"></i>
-                                    Customer Name
-                                </label>
-                                <input type="text" id="customerName" placeholder="Customer name" required>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="customerPhone">
-                                    <i class="fas fa-phone"></i>
-                                    Customer Phone (Optional)
-                                </label>
-                                <input type="tel" id="customerPhone" placeholder="+234 xxx xxx xxxx">
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="saleNotes">
-                                <i class="fas fa-sticky-note"></i>
-                                Notes (Optional)
-                            </label>
-                            <textarea id="saleNotes" rows="2" placeholder="Additional notes..."></textarea>
-                        </div>
-                    </div>
-
-                    <div class="sale-summary" id="saleSummary" style="display: none;">
-                        <h4><i class="fas fa-receipt"></i> Sale Summary</h4>
-                        <div class="summary-row">
-                            <span>Stock Before Sale:</span>
-                            <strong id="stockBefore">0</strong>
-                        </div>
-                        <div class="summary-row">
-                            <span>Quantity Sold:</span>
-                            <strong id="quantitySold">0</strong>
-                        </div>
-                        <div class="summary-row">
-                            <span>Stock After Sale:</span>
-                            <strong id="stockAfter">0</strong>
-                        </div>
-                        <div class="summary-row total">
-                            <span>Total Amount:</span>
-                            <strong id="summaryTotal">₦0</strong>
-                        </div>
-                    </div>
-
-                    <div class="form-actions">
-                        <button type="button" class="btn btn-secondary" onclick="resetSaleForm()">
-                            <i class="fas fa-redo"></i>
-                            Reset
-                        </button>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-check"></i>
-                            Complete Sale
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <!-- Sales History View -->
-        <div class="content-area" id="sales-historyView">
-            <div class="content-header">
-                <div>
-                    <h1 class="page-title">Sales History</h1>
-                    <p class="page-subtitle">Complete record of all sales transactions</p>
-                </div>
-            </div>
-
-            <div class="sales-table-container">
-                <table class="sales-table">
-                    <thead>
-                        <tr>
-                            <th>Date & Time</th>
-                            <th>Invoice #</th>
-                            <th>Product</th>
-                            <th>Customer</th>
-                            <th>Quantity</th>
-                            <th>Unit Price</th>
-                            <th>Total Amount</th>
-                            <th>Stock Before</th>
-                            <th>Stock After</th>
-                        </tr>
-                    </thead>
-                    <tbody id="salesTableBody">
-                        <!-- Sales records will be inserted here -->
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="sales-summary-cards">
-                <div class="summary-stat">
-                    <i class="fas fa-shopping-cart"></i>
-                    <div>
-                        <span class="summary-label">Total Sales</span>
-                        <span class="summary-value" id="historySalesCount">0</span>
-                    </div>
-                </div>
-                <div class="summary-stat">
-                    <i class="fas fa-naira-sign"></i>
-                    <div>
-                        <span class="summary-label">Total Revenue</span>
-                        <span class="summary-value" id="historyRevenue">₦0</span>
-                    </div>
                 </div>
             </div>
         </div>
