@@ -4,29 +4,29 @@
 const LOCATIONS = [
     { 
         id: 1, 
-        name: 'Lagos Store', 
-        address: '123 Marina Road, Lagos Island, Lagos',
+        name: 'Otun Ekiti Store', 
+        address: 'Otun Ekiti, Ekiti State',
         phone: '+234 803 456 7890',
         manager: 'John Adebayo'
     },
     { 
         id: 2, 
-        name: 'Abuja Branch', 
-        address: '45 Central Area, Abuja',
+        name: 'Ikere Ekiti Branch', 
+        address: 'Ikere Ekiti, Ekiti State',
         phone: '+234 805 123 4567',
         manager: 'Sarah Ibrahim'
     },
     { 
         id: 3, 
-        name: 'Port Harcourt Outlet', 
-        address: '78 Trans-Amadi, Port Harcourt',
+        name: 'Ado Ekiti Outlet', 
+        address: 'Ado Ekiti, Ekiti State',
         phone: '+234 807 890 1234',
         manager: 'Michael Okonkwo'
     },
     { 
         id: 4, 
-        name: 'Kano Office', 
-        address: '12 Bompai Road, Kano',
+        name: 'Oye Ekiti Office', 
+        address: 'Oye Ekiti, Ekiti State',
         phone: '+234 809 345 6789',
         manager: 'Fatima Usman'
     }
@@ -40,62 +40,62 @@ const DEMO_USERS = [
         password: 'admin123',
         role: 'admin',
         name: 'Admin User',
-        email: 'admin@inventorypro.com',
+        email: 'admin@oilpro.com',
         locationId: null, // Admin sees all locations
         locationName: 'All Locations'
     },
     {
         id: 2,
-        username: 'lagos',
+        username: 'otun',
         password: 'worker123',
         role: 'worker',
         name: 'John Adebayo',
-        email: 'john@inventorypro.com',
+        email: 'otun@oilpro.com',
         locationId: 1,
-        locationName: 'Lagos Store'
+        locationName: 'Otun Ekiti Store'
     },
     {
         id: 3,
-        username: 'abuja',
+        username: 'ikere',
         password: 'worker123',
         role: 'worker',
         name: 'Sarah Ibrahim',
-        email: 'sarah@inventorypro.com',
+        email: 'ikere@oilpro.com',
         locationId: 2,
-        locationName: 'Abuja Branch'
+        locationName: 'Ikere Ekiti Branch'
     },
     {
         id: 4,
-        username: 'portharcourt',
+        username: 'ado',
         password: 'worker123',
         role: 'worker',
         name: 'Michael Okonkwo',
-        email: 'michael@inventorypro.com',
+        email: 'ado@oilpro.com',
         locationId: 3,
-        locationName: 'Port Harcourt Outlet'
+        locationName: 'Ado Ekiti Outlet'
     },
     {
         id: 5,
-        username: 'kano',
+        username: 'oye',
         password: 'worker123',
         role: 'worker',
         name: 'Fatima Usman',
-        email: 'fatima@inventorypro.com',
+        email: 'oye@oilpro.com',
         locationId: 4,
-        locationName: 'Kano Office'
+        locationName: 'Oye Ekiti Office'
     }
 ];
 
 // Initialize data in localStorage if not exists
 function initializeData() {
     // Check if we need to do a fresh start (clear old demo data)
-    const needsReset = localStorage.getItem('system_version') !== '2.0_oilpro';
+    const needsReset = localStorage.getItem('system_version') !== '3.0_ekiti';
     
     if (needsReset) {
         // Clear all old data
         localStorage.clear();
         // Set new version
-        localStorage.setItem('system_version', '2.0_oilpro');
+        localStorage.setItem('system_version', '3.0_ekiti');
     }
     
     // Locations (hardcoded, stored for reference)
