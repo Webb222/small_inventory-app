@@ -74,11 +74,7 @@ function setupEventListeners() {
     // Stock status filter
     document.getElementById('stockFilter').addEventListener('change', filterProducts);
     
-    // Logout
-    document.getElementById('logoutBtn').addEventListener('click', function(e) {
-        e.preventDefault();
-        logout();
-    });
+    // Note: Logout button uses inline onclick handler in HTML
 }
 
 function filterProducts() {

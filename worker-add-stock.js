@@ -61,11 +61,7 @@ function setupEventListeners() {
         document.getElementById('newStock').value = '';
     });
 
-    // Logout
-    document.getElementById('logoutBtn').addEventListener('click', function(e) {
-        e.preventDefault();
-        logout();
-    });
+    // Note: Logout button uses inline onclick handler in HTML
 }
 
 function updateNewStock() {
