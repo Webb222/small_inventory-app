@@ -51,15 +51,7 @@ function handleLogin(e) {
         localStorage.setItem('currentUser', JSON.stringify(userSession));
         
         // Log activity
-        logActivity({
-            userId: user.id,
-            userName: user.name,
-            locationId: user.locationId,
-            locationName: user.locationName,
-            action: 'login',
-            description: `${user.name} logged in`,
-            timestamp: new Date().toISOString()
-        });
+        addActivityLog('login', `${user.name} logged in`);
         
         // Show success message
         showNotification('Login successful! Redirecting...', 'success');
@@ -92,15 +84,7 @@ function logout() {
     const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
     
     if (currentUser) {
-        logActivity({
-            userId: currentUser.id,
-            userName: currentUser.name,
-            locationId: currentUser.locationId,
-            locationName: currentUser.locationName,
-            action: 'logout',
-            description: `${currentUser.name} logged out`,
-            timestamp: new Date().toISOString()
-        });
+        addActivityLog('logout', `${currentUser.name} logged out`);
     }
     
     localStorage.removeItem('currentUser');
@@ -122,18 +106,6 @@ function requireAuth(allowedRoles = []) {
     }
     
     return currentUser;
-}
-
-function logActivity(activity) {
-    const logs = getActivityLogs();
-    logs.unshift(activity);
-    
-    // Keep only last 1000 logs
-    if (logs.length > 1000) {
-        logs.splice(1000);
-    }
-    
-    saveActivityLogs(logs);
 }
 
 function showNotification(message, type = 'info') {

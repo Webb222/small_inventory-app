@@ -178,16 +178,7 @@ function recordSale() {
     saveSales(sales);
 
     // Log activity
-    const logs = getActivityLogs();
-    logs.push({
-        id: 'LOG-' + Date.now(),
-        type: 'sale',
-        action: `Sale recorded: ${product.name} x${quantity}`,
-        user: user.username,
-        locationId: userLocation,
-        timestamp: new Date().toISOString()
-    });
-    saveActivityLogs(logs);
+    addActivityLog('sale', `Sale recorded: ${product.name} x${quantity} - ${formatCurrency(totalAmount)}`);
 
     // Show success message
     alert(`Sale recorded successfully!\nInvoice: ${sale.invoiceNumber}\nTotal: ${formatCurrency(totalAmount)}`);

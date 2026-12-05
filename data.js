@@ -185,3 +185,27 @@ function formatDate(dateString) {
         minute: '2-digit'
     });
 }
+
+// Add activity log entry
+function addActivityLog(action, description, additionalData = {}) {
+    const user = JSON.parse(localStorage.getItem('currentUser'));
+    if (!user) return;
+    
+    const logs = getActivityLogs();
+    const newLog = {
+        id: logs.length + 1,
+        timestamp: new Date().toISOString(),
+        userId: user.id,
+        userName: user.name || user.username,
+        locationId: user.locationId || null,
+        locationName: user.locationName || 'All Locations',
+        action: action,
+        description: description,
+        ...additionalData
+    };
+    
+    logs.push(newLog);
+    saveActivityLogs(logs);
+    
+    return newLog;
+}

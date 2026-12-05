@@ -142,6 +142,25 @@ function addProduct() {
     // Save product
     products.push(newProduct);
     saveProducts(products);
+    
+    // Log activity
+    addActivityLog('product_add', `Added new product: ${productName}`);
+
+    // Show success message
+    alert('Product added successfully!');
+    
+    // Reset form
+    document.getElementById('addStockForm').reset();
+    document.getElementById('imagePreview').style.display = 'none';
+    document.getElementById('productSKU').value = '';
+    selectedImageBase64 = null;
+    
+    // Reload products
+    loadProducts();
+
+    // Save product
+    products.push(newProduct);
+    saveProducts(products);
 
     // Log activity
     const logs = getActivityLogs();
