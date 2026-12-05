@@ -147,7 +147,7 @@ function loadProducts() {
         
         return `
             <div class="product-card" style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: var(--transition);">
-                <div class="product-image" style="width: 100%; height: 180px; overflow: hidden; background: var(--bg-tertiary);">
+                <div class="product-image" style="width: 100%; height: 150px; overflow: hidden; background: var(--bg-tertiary);">
                     <img src="${product.image}" alt="${product.name}" style="width: 100%; height: 100%; object-fit: cover;">
                 </div>
                 <div class="product-info" style="padding: 1rem;">
