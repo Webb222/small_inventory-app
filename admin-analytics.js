@@ -669,6 +669,72 @@ function exportReport() {
 }
 
 // Helper Functions
+function getTodaySales() {
+    const allSales = getSales();
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    return allSales.filter(sale => {
+        const saleDate = new Date(sale.date);
+        saleDate.setHours(0, 0, 0, 0);
+        return saleDate.getTime() === today.getTime();
+    });
+}
+
+function getSalesInPeriod(months) {
+    const allSales = getSales();
+    const startDate = new Date();
+    startDate.setMonth(startDate.getMonth() - months);
+    
+    return allSales.filter(sale => {
+        const saleDate = new Date(sale.date);
+        return saleDate >= startDate;
+    });
+}
+
+function getTotalRevenue(sales) {
+    return sales.reduce((sum, sale) => sum + sale.totalAmount, 0);
+}
+
+function getRevenueByLocation(sales) {
+    const revenueMap = {};
+    
+    sales.forEach(sale => {
+        if (!revenueMap[sale.locationId]) {
+            revenueMap[sale.locationId] = {
+                revenue: 0,
+                salesCount: 0,
+                locationName: sale.locationName
+            };
+        }
+        revenueMap[sale.locationId].revenue += sale.totalAmount;
+        revenueMap[sale.locationId].salesCount++;
+    });
+    
+    return revenueMap;
+}
+
+function getRevenueByMonth(sales, months) {
+    const monthlyRevenue = {};
+    
+    sales.forEach(sale => {
+        const date = new Date(sale.date);
+        const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        
+        if (!monthlyRevenue[key]) {
+            monthlyRevenue[key] = { revenue: 0, salesCount: 0 };
+        }
+        monthlyRevenue[key].revenue += sale.totalAmount;
+        monthlyRevenue[key].salesCount++;
+    });
+    
+    return monthlyRevenue;
+}
+
+function showNotification(message, type = 'success') {
+    alert(message);
+}
+
 function formatNaira(amount) {
     return '₦' + amount.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
