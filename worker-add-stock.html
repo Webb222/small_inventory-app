@@ -86,101 +86,112 @@
         <div class="content-area" style="display: block;">
             <div class="content-header">
                 <div>
-                    <h1 class="page-title">Add New Product</h1>
-                    <p class="page-subtitle">Add a new product to your location's inventory</p>
+                    <h1 class="page-title">Add Stock to Existing Product</h1>
+                    <p class="page-subtitle">Increase inventory for products at your location</p>
                 </div>
             </div>
 
             <div class="form-card">
                 <form id="addStockForm">
                     <div class="form-section">
-                        <h3 class="section-title"><i class="fas fa-info-circle"></i> Product Information</h3>
+                        <h3 class="section-title"><i class="fas fa-info-circle"></i> Stock Addition Information</h3>
                         
                         <div class="form-row">
                             <div class="form-group">
-                                <label for="newProductName">
-                                    <i class="fas fa-tag"></i>
-                                    Product Name *
+                                <label for="productSelect">
+                                    <i class="fas fa-box"></i>
+                                    Select Product *
                                 </label>
-                                <input type="text" id="newProductName" placeholder="e.g., Laptop HP ProBook 450 G8" required>
+                                <select id="productSelect" required>
+                                    <option value="">Choose a product...</option>
+                                </select>
                             </div>
                             
                             <div class="form-group">
-                                <label for="newProductSKU">
-                                    <i class="fas fa-barcode"></i>
-                                    SKU Code *
-                                </label>
-                                <input type="text" id="newProductSKU" placeholder="e.g., LAG-LAP-001" required>
-                                <small>Use format: [Location]-[Category]-[Number]</small>
-                            </div>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="newProductCategory">
-                                    <i class="fas fa-folder"></i>
-                                    Category *
-                                </label>
-                                <select id="newProductCategory" required>
-                                    <option value="">Select Category</option>
-                                    <option value="Electronics">Electronics</option>
-                                    <option value="Furniture">Furniture</option>
-                                    <option value="Clothing">Clothing</option>
-                                    <option value="Food">Food</option>
-                                    <option value="Office Supplies">Office Supplies</option>
-                                </select>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="newProductPrice">
-                                    <i class="fas fa-naira-sign"></i>
-                                    Price (Naira) *
-                                </label>
-                                <input type="number" id="newProductPrice" placeholder="0.00" step="0.01" min="0" required>
-                            </div>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="newProductQuantity">
+                                <label for="currentStock">
                                     <i class="fas fa-cubes"></i>
-                                    Initial Quantity *
+                                    Current Stock
                                 </label>
-                                <input type="number" id="newProductQuantity" placeholder="0" min="1" required>
-                                <small>How many units are you adding?</small>
+                                <input type="text" id="currentStock" readonly style="background: var(--bg-tertiary); color: var(--text-secondary);">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="quantityToAdd">
+                                    <i class="fas fa-plus-circle"></i>
+                                    Quantity to Add *
+                                </label>
+                                <input type="number" id="quantityToAdd" placeholder="0" min="1" required>
                             </div>
 
                             <div class="form-group">
-                                <label for="newProductMinStock">
-                                    <i class="fas fa-bell"></i>
-                                    Minimum Stock Alert *
+                                <label for="newStock">
+                                    <i class="fas fa-chart-line"></i>
+                                    New Stock Level
                                 </label>
-                                <input type="number" id="newProductMinStock" placeholder="5" min="0" value="5" required>
-                                <small>Alert when stock falls below this number</small>
+                                <input type="text" id="newStock" readonly style="background: var(--primary-light); color: var(--primary); font-weight: 700;">
                             </div>
                         </div>
 
                         <div class="form-group">
-                            <label for="newProductImage">
-                                <i class="fas fa-image"></i>
-                                Product Image URL (Optional)
+                            <label for="reason">
+                                <i class="fas fa-clipboard-list"></i>
+                                Reason for Addition *
                             </label>
-                            <input type="url" id="newProductImage" placeholder="https://example.com/image.jpg">
-                            <small>Paste image URL from the web</small>
+                            <select id="reason" required>
+                                <option value="">Select reason...</option>
+                                <option value="New Shipment">New Shipment</option>
+                                <option value="Return">Return from Customer</option>
+                                <option value="Restock">Restock</option>
+                                <option value="Correction">Stock Correction</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="notes">
+                                <i class="fas fa-sticky-note"></i>
+                                Notes (Optional)
+                            </label>
+                            <textarea id="notes" rows="3" placeholder="Additional notes about this stock addition..."></textarea>
                         </div>
                     </div>
 
                     <div class="form-actions">
-                        <a href="worker-products.html" class="btn btn-secondary">
-                            <i class="fas fa-times"></i>
-                            Cancel
-                        </a>
+                        <button type="button" class="btn btn-secondary" id="resetBtn">
+                            <i class="fas fa-redo"></i>
+                            Reset
+                        </button>
                         <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-plus"></i>
-                            Add Product
+                            <i class="fas fa-check"></i>
+                            Add Stock
                         </button>
                     </div>
                 </form>
+            </div>
+
+            <div class="card" style="margin-top: 2rem;">
+                <div class="card-header">
+                    <h3 class="section-title"><i class="fas fa-history"></i> Recent Stock Additions</h3>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date & Time</th>
+                                <th>Action</th>
+                                <th>Added By</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentAdditionsTable">
+                            <tr>
+                                <td colspan="4" style="text-align: center; padding: 2rem; color: var(--text-tertiary);">No recent stock additions</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </main>
