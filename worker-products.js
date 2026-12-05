@@ -37,14 +37,60 @@ function loadProducts() {
         totalValueEl.textContent = formatCurrency(totalValue);
     }
     
-    // Load products grid
+    // Render products
+    renderProducts(products);
+}
+
+function getStockStatus(product) {
+    if (product.quantity === 0) {
+        return { text: 'Out of Stock', class: 'danger' };
+    } else if (product.quantity <= product.reorderLevel) {
+        return { text: 'Low Stock', class: 'warning' };
+    } else {
+        return { text: 'In Stock', class: 'success' };
+    }
+}
+
+function setupEventListeners() {
+    // Search (optional - might not exist on all pages)
+    const searchInput = document.getElementById('globalSearch');
+    if (searchInput) {
+        searchInput.addEventListener('input', searchProducts);
+    }
+    
+    // Note: Logout button uses inline onclick handler in HTML
+}
+
+function searchProducts() {
+    const searchInput = document.getElementById('globalSearch');
+    const searchTerm = searchInput ? searchInput.value.toLowerCase() : '';
+    
+    let products = getProducts().filter(p => p.locationId === userLocation);
+    
+    // Apply search filter
+    if (searchTerm) {
+        products = products.filter(p => 
+            p.name.toLowerCase().includes(searchTerm) ||
+            p.sku.toLowerCase().includes(searchTerm) ||
+            p.category.toLowerCase().includes(searchTerm)
+        );
+    }
+    
+    // Re-render products
+    renderProducts(products);
+}
+
+function renderProducts(products) {
     const container = document.getElementById('productsContainer');
+    
+    // Update products count
+    document.getElementById('productsCount').textContent = products.length;
     
     if (products.length === 0) {
         container.innerHTML = `
             <div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-tertiary);">
                 <i class="fas fa-box-open" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
-                <p>No products found. Add your first product!</p>
+                <p>No products found.</p>
             </div>
         `;
         return;
@@ -98,84 +144,6 @@ function loadProducts() {
             this.style.borderColor = 'var(--border)';
         });
     });
-}
-
-function getStockStatus(product) {
-    if (product.quantity === 0) {
-        return { text: 'Out of Stock', class: 'danger' };
-    } else if (product.quantity <= product.reorderLevel) {
-        return { text: 'Low Stock', class: 'warning' };
-    } else {
-        return { text: 'In Stock', class: 'success' };
-    }
-}
-
-function setupEventListeners() {
-    // Search (optional - might not exist on all pages)
-    const searchInput = document.getElementById('globalSearch');
-    if (searchInput) {
-        searchInput.addEventListener('input', filterProducts);
-    }
-    
-    // Category filter
-    document.getElementById('categoryFilter').addEventListener('change', filterProducts);
-    
-    // Stock status filter
-    document.getElementById('stockFilter').addEventListener('change', filterProducts);
-    
-    // Note: Logout button uses inline onclick handler in HTML
-}
-
-function filterProducts() {
-    const searchInput = document.getElementById('globalSearch');
-    const searchTerm = searchInput ? searchInput.value.toLowerCase() : '';
-    const categoryFilter = document.getElementById('categoryFilter').value;
-    const stockFilter = document.getElementById('stockFilter').value;
-    
-    let products = getProducts().filter(p => p.locationId === userLocation);
-    
-    // Apply search filter
-    if (searchTerm) {
-        products = products.filter(p => 
-            p.name.toLowerCase().includes(searchTerm) ||
-            p.category.toLowerCase().includes(searchTerm)
-        );
-    }
-    
-    // Apply category filter
-    if (categoryFilter) {
-        products = products.filter(p => p.category === categoryFilter);
-    }
-    
-    // Apply stock status filter
-    if (stockFilter) {
-        products = products.filter(p => {
-            const status = getStockStatus(p);
-            return status.text === stockFilter;
-        });
-    }
-    
-    // Update table
-    const tbody = document.getElementById('productsTable');
-    
-    if (products.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="no-data">No products match your filters</td></tr>';
-        return;
-    }
-    
-    tbody.innerHTML = products.map(product => {
-        const stockStatus = getStockStatus(product);
-        return `
-            <tr>
-                <td>${product.name}</td>
-                <td>${product.category}</td>
-                <td>${product.quantity}</td>
-                <td>${formatCurrency(product.price)}</td>
-                <td><span class="badge badge-${stockStatus.class}">${stockStatus.text}</span></td>
-                <td>${formatCurrency(product.price * product.quantity)}</td>
-            </tr>
-        `;
-    }).join('');
 }
 
 function formatCurrency(amount) {
