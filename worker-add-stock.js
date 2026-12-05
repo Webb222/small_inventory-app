@@ -4,10 +4,12 @@ requireAuth(['worker']);
 const user = JSON.parse(localStorage.getItem('currentUser'));
 const userLocation = user.locationId;
 
+let selectedImageBase64 = null;
+
 // Initialize page
 document.addEventListener('DOMContentLoaded', function() {
     loadUserInfo();
-    loadRecentProducts();
+    loadProducts();
     setupEventListeners();
 });
 
@@ -18,6 +20,28 @@ function loadUserInfo() {
 }
 
 function setupEventListeners() {
+    // Image file selection
+    document.getElementById('productImage').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            // Check file size (max 2MB)
+            if (file.size > 2 * 1024 * 1024) {
+                alert('Image file is too large! Please choose an image under 2MB.');
+                e.target.value = '';
+                return;
+            }
+
+            // Read and preview image
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                selectedImageBase64 = event.target.result;
+                document.getElementById('previewImg').src = selectedImageBase64;
+                document.getElementById('imagePreview').style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
     // Form submit
     document.getElementById('addStockForm').addEventListener('submit', function(e) {
         e.preventDefault();
@@ -27,6 +51,8 @@ function setupEventListeners() {
     // Reset button
     document.getElementById('resetBtn').addEventListener('click', function() {
         document.getElementById('addStockForm').reset();
+        document.getElementById('imagePreview').style.display = 'none';
+        selectedImageBase64 = null;
     });
 
     // Note: Logout button uses inline onclick handler in HTML
@@ -39,7 +65,6 @@ function addProduct() {
     const productPrice = parseFloat(document.getElementById('productPrice').value);
     const productQuantity = parseInt(document.getElementById('productQuantity').value);
     const productMinStock = parseInt(document.getElementById('productMinStock').value);
-    const productImage = document.getElementById('productImage').value.trim();
     
     if (!productName || !productSKU || !productCategory || isNaN(productPrice) || isNaN(productQuantity)) {
         alert('Please fill in all required fields correctly');
@@ -62,7 +87,7 @@ function addProduct() {
         price: productPrice,
         quantity: productQuantity,
         reorderLevel: productMinStock,
-        image: productImage || 'https://via.placeholder.com/400x300?text=No+Image',
+        image: selectedImageBase64 || 'https://via.placeholder.com/400x300?text=No+Image',
         locationId: userLocation,
         addedBy: user.name,
         dateAdded: new Date().toISOString()
@@ -86,33 +111,82 @@ function addProduct() {
     saveActivityLogs(logs);
 
     // Show success message
-    alert(`Product added successfully!\n\nProduct: ${productName}\nSKU: ${productSKU}\nQuantity: ${productQuantity}\nPrice: ₦${productPrice.toLocaleString()}`);
+    alert(`✅ Product added successfully!\n\nProduct: ${productName}\nSKU: ${productSKU}\nQuantity: ${productQuantity}\nPrice: ₦${productPrice.toLocaleString()}`);
 
     // Reset form and reload
     document.getElementById('addStockForm').reset();
-    loadRecentProducts();
+    document.getElementById('imagePreview').style.display = 'none';
+    selectedImageBase64 = null;
+    loadProducts();
 }
 
-function loadRecentProducts() {
+function loadProducts() {
     const products = getProducts()
         .filter(p => p.locationId === userLocation)
-        .sort((a, b) => new Date(b.dateAdded) - new Date(a.dateAdded))
-        .slice(0, 10);
+        .sort((a, b) => new Date(b.dateAdded) - new Date(a.dateAdded));
 
-    const tbody = document.getElementById('recentProductsTable');
+    const grid = document.getElementById('productsGrid');
     
     if (products.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-tertiary);">No products added yet</td></tr>';
+        grid.innerHTML = `
+            <div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-tertiary);">
+                <i class="fas fa-box-open" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                <p>No products added yet. Add your first product above!</p>
+            </div>
+        `;
         return;
     }
 
-    tbody.innerHTML = products.map(product => `
-        <tr>
-            <td>${product.name}</td>
-            <td>${product.sku}</td>
-            <td>${product.category}</td>
-            <td>₦${product.price.toLocaleString('en-NG', { minimumFractionDigits: 2 })}</td>
-            <td>${product.quantity}</td>
-        </tr>
-    `).join('');
+    grid.innerHTML = products.map(product => {
+        const stockStatus = product.quantity === 0 ? 'Out of Stock' : 
+                           product.quantity <= product.reorderLevel ? 'Low Stock' : 
+                           'In Stock';
+        const stockClass = product.quantity === 0 ? 'danger' : 
+                          product.quantity <= product.reorderLevel ? 'warning' : 
+                          'success';
+        
+        return `
+            <div class="product-card" style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: var(--transition);">
+                <div class="product-image" style="width: 100%; height: 180px; overflow: hidden; background: var(--bg-tertiary);">
+                    <img src="${product.image}" alt="${product.name}" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <div class="product-info" style="padding: 1rem;">
+                    <h4 style="margin: 0 0 0.5rem 0; font-size: 1rem; color: var(--text-primary);">${product.name}</h4>
+                    <p style="margin: 0 0 0.5rem 0; font-size: 0.85rem; color: var(--text-secondary);">
+                        <i class="fas fa-barcode"></i> ${product.sku}
+                    </p>
+                    <p style="margin: 0 0 0.5rem 0; font-size: 0.85rem; color: var(--text-secondary);">
+                        <i class="fas fa-folder"></i> ${product.category}
+                    </p>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border);">
+                        <div>
+                            <p style="margin: 0; font-size: 0.75rem; color: var(--text-secondary);">Price</p>
+                            <p style="margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--primary);">₦${product.price.toLocaleString('en-NG')}</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <p style="margin: 0; font-size: 0.75rem; color: var(--text-secondary);">Stock</p>
+                            <p style="margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--text-primary);">${product.quantity}</p>
+                        </div>
+                    </div>
+                    <div style="margin-top: 0.75rem;">
+                        <span class="badge badge-${stockClass}" style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600;">
+                            ${stockStatus}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    // Add hover effect
+    document.querySelectorAll('.product-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-4px)';
+            this.style.boxShadow = 'var(--shadow-lg)';
+        });
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = 'none';
+        });
+    });
 }

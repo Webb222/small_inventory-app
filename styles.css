@@ -2427,3 +2427,20 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* Badge Styles for Stock Status */
+.badge-success {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+}
+
+.badge-warning {
+    background: rgba(245, 158, 11, 0.1);
+    color: #f59e0b;
+}
+
+.badge-danger {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+}

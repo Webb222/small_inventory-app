@@ -23,35 +23,81 @@ function loadProducts() {
     // Update products count
     document.getElementById('productsCount').textContent = products.length;
     
-    // Update low stock count
-    const lowStockCount = products.filter(p => p.quantity <= p.reorderLevel).length;
-    document.getElementById('lowStockCount').textContent = lowStockCount;
+    // Update low stock count (if element exists)
+    const lowStockEl = document.getElementById('lowStockCount');
+    if (lowStockEl) {
+        const lowStockCount = products.filter(p => p.quantity <= p.reorderLevel).length;
+        lowStockEl.textContent = lowStockCount;
+    }
     
-    // Update total value
-    const totalValue = products.reduce((sum, p) => sum + (p.price * p.quantity), 0);
-    document.getElementById('totalValue').textContent = formatCurrency(totalValue);
+    // Update total value (if element exists)
+    const totalValueEl = document.getElementById('totalValue');
+    if (totalValueEl) {
+        const totalValue = products.reduce((sum, p) => sum + (p.price * p.quantity), 0);
+        totalValueEl.textContent = formatCurrency(totalValue);
+    }
     
-    // Load products table
-    const tbody = document.getElementById('productsTable');
+    // Load products grid
+    const container = document.getElementById('productsContainer');
     
     if (products.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="no-data">No products found</td></tr>';
+        container.innerHTML = `
+            <div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-tertiary);">
+                <i class="fas fa-box-open" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                <p>No products found. Add your first product!</p>
+            </div>
+        `;
         return;
     }
     
-    tbody.innerHTML = products.map(product => {
+    container.innerHTML = products.map(product => {
         const stockStatus = getStockStatus(product);
         return `
-            <tr>
-                <td>${product.name}</td>
-                <td>${product.category}</td>
-                <td>${product.quantity}</td>
-                <td>${formatCurrency(product.price)}</td>
-                <td><span class="badge badge-${stockStatus.class}">${stockStatus.text}</span></td>
-                <td>${formatCurrency(product.price * product.quantity)}</td>
-            </tr>
+            <div class="product-card" style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: var(--transition); cursor: pointer;">
+                <div class="product-image" style="width: 100%; height: 200px; overflow: hidden; background: var(--bg-tertiary);">
+                    <img src="${product.image}" alt="${product.name}" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <div class="product-info" style="padding: 1.25rem;">
+                    <h4 style="margin: 0 0 0.5rem 0; font-size: 1.05rem; color: var(--text-primary); font-weight: 600;">${product.name}</h4>
+                    <p style="margin: 0 0 0.75rem 0; font-size: 0.85rem; color: var(--text-secondary);">
+                        <i class="fas fa-barcode"></i> ${product.sku}
+                    </p>
+                    <p style="margin: 0 0 0.75rem 0; font-size: 0.9rem; color: var(--text-secondary);">
+                        <i class="fas fa-folder"></i> ${product.category}
+                    </p>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+                        <div>
+                            <p style="margin: 0; font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase;">Price</p>
+                            <p style="margin: 0.25rem 0 0 0; font-size: 1.15rem; font-weight: 700; color: var(--primary);">₦${product.price.toLocaleString('en-NG')}</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <p style="margin: 0; font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase;">Stock</p>
+                            <p style="margin: 0.25rem 0 0 0; font-size: 1.15rem; font-weight: 700; color: var(--text-primary);">${product.quantity}</p>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <span class="badge badge-${stockStatus.class}" style="display: inline-block; padding: 0.35rem 0.85rem; border-radius: 16px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
+                            ${stockStatus.text}
+                        </span>
+                    </div>
+                </div>
+            </div>
         `;
     }).join('');
+
+    // Add hover effect
+    document.querySelectorAll('.product-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-4px)';
+            this.style.boxShadow = 'var(--shadow-lg)';
+            this.style.borderColor = 'var(--primary)';
+        });
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = 'none';
+            this.style.borderColor = 'var(--border)';
+        });
+    });
 }
 
 function getStockStatus(product) {
