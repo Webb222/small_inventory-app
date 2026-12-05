@@ -53,30 +53,30 @@ function loadProducts() {
     container.innerHTML = products.map(product => {
         const stockStatus = getStockStatus(product);
         return `
-            <div class="product-card" style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: var(--transition); cursor: pointer;">
+            <div class="product-card" style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; transition: var(--transition); cursor: pointer;">
                 <div class="product-image" style="width: 100%; height: 100px; overflow: hidden; background: var(--bg-tertiary);">
                     <img src="${product.image}" alt="${product.name}" style="width: 100%; height: 100%; object-fit: cover;">
                 </div>
-                <div class="product-info" style="padding: 1rem;">
-                    <h4 style="margin: 0 0 0.5rem 0; font-size: 1rem; color: var(--text-primary); font-weight: 600;">${product.name}</h4>
-                    <p style="margin: 0 0 0.5rem 0; font-size: 0.8rem; color: var(--text-secondary);">
-                        <i class="fas fa-barcode"></i> ${product.sku}
+                <div class="product-info" style="padding: 0.65rem;">
+                    <h4 style="margin: 0 0 0.3rem 0; font-size: 0.85rem; color: var(--text-primary); font-weight: 600; line-height: 1.2;">${product.name}</h4>
+                    <p style="margin: 0 0 0.25rem 0; font-size: 0.7rem; color: var(--text-secondary);">
+                        <i class="fas fa-barcode" style="font-size: 0.65rem;"></i> ${product.sku}
                     </p>
-                    <p style="margin: 0 0 0.75rem 0; font-size: 0.85rem; color: var(--text-secondary);">
-                        <i class="fas fa-folder"></i> ${product.category}
+                    <p style="margin: 0 0 0.4rem 0; font-size: 0.7rem; color: var(--text-secondary);">
+                        <i class="fas fa-folder" style="font-size: 0.65rem;"></i> ${product.category}
                     </p>
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.4rem; padding-top: 0.4rem; border-top: 1px solid var(--border);">
                         <div>
-                            <p style="margin: 0; font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase;">Price</p>
-                            <p style="margin: 0.25rem 0 0 0; font-size: 1rem; font-weight: 700; color: var(--primary);">₦${product.price.toLocaleString('en-NG')}</p>
+                            <p style="margin: 0; font-size: 0.6rem; color: var(--text-secondary); text-transform: uppercase;">Price</p>
+                            <p style="margin: 0.15rem 0 0 0; font-size: 0.85rem; font-weight: 700; color: var(--primary);">₦${product.price.toLocaleString('en-NG')}</p>
                         </div>
                         <div style="text-align: right;">
-                            <p style="margin: 0; font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase;">Stock</p>
-                            <p style="margin: 0.25rem 0 0 0; font-size: 1rem; font-weight: 700; color: var(--text-primary);">${product.quantity}</p>
+                            <p style="margin: 0; font-size: 0.6rem; color: var(--text-secondary); text-transform: uppercase;">Stock</p>
+                            <p style="margin: 0.15rem 0 0 0; font-size: 0.85rem; font-weight: 700; color: var(--text-primary);">${product.quantity}</p>
                         </div>
                     </div>
-                    <div style="margin-top: 0.75rem;">
-                        <span class="badge badge-${stockStatus.class}" style="display: inline-block; padding: 0.3rem 0.75rem; border-radius: 16px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
+                    <div style="margin-top: 0.4rem;">
+                        <span class="badge badge-${stockStatus.class}" style="display: inline-block; padding: 0.2rem 0.5rem; border-radius: 12px; font-size: 0.6rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px;">
                             ${stockStatus.text}
                         </span>
                     </div>
