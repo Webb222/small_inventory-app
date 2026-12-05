@@ -1,8 +1,8 @@
 // Check authentication
 requireAuth(['worker']);
 
-const user = JSON.parse(localStorage.getItem('user'));
-const userLocation = user.location;
+const user = JSON.parse(localStorage.getItem('currentUser'));
+const userLocation = user.locationId;
 
 let allSales = [];
 let filteredSales = [];
