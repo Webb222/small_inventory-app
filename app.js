@@ -158,7 +158,7 @@ function getFilteredProducts() {
     // Stock filter
     if (filters.stock) {
         filtered = filtered.filter(product => {
-            const status = getStockStatus(product.quantity, product.minStock);
+            const status = getStockStatus(product.quantity, product.reorderLevel || product.minStock);
             return status.level === filters.stock;
         });
     }
@@ -213,7 +213,7 @@ function renderProducts() {
 
 // Create Product Card
 function createProductCard(product) {
-    const status = getStockStatus(product.quantity, product.minStock);
+    const status = getStockStatus(product.quantity, product.reorderLevel || product.minStock);
     const totalValue = formatNaira(product.price * product.quantity);
     
     return `
@@ -249,7 +249,7 @@ function createProductCard(product) {
                     </div>
                     <div class="detail-item">
                         <span class="detail-label">Min Stock</span>
-                        <span class="detail-value">${product.minStock}</span>
+                        <span class="detail-value">${product.reorderLevel || product.minStock || 0}</span>
                     </div>
                     <div class="detail-item">
                         <span class="detail-label">Total Value</span>
@@ -310,7 +310,7 @@ function formatNaira(amount) {
 function updateStatistics() {
     const totalProducts = inventory.length;
     const totalStock = inventory.reduce((sum, item) => sum + item.quantity, 0);
-    const lowStockCount = inventory.filter(item => item.quantity <= item.minStock).length;
+    const lowStockCount = inventory.filter(item => item.quantity <= (item.reorderLevel || item.minStock || 5)).length;
     const totalValue = inventory.reduce((sum, item) => sum + (item.price * item.quantity), 0);
     
     document.getElementById('totalProducts').textContent = totalProducts;
@@ -338,7 +338,7 @@ function openEditModal(product) {
     document.getElementById('itemImage').value = product.image || '';
     document.getElementById('itemPrice').value = product.price;
     document.getElementById('itemQuantity').value = product.quantity;
-    document.getElementById('itemMinStock').value = product.minStock || 5;
+    document.getElementById('itemMinStock').value = product.reorderLevel || product.minStock || 5;
     
     document.getElementById('productModal').classList.add('active');
 }
@@ -360,7 +360,7 @@ function handleFormSubmit(e) {
         image: document.getElementById('itemImage').value,
         price: parseFloat(document.getElementById('itemPrice').value),
         quantity: parseInt(document.getElementById('itemQuantity').value),
-        minStock: parseInt(document.getElementById('itemMinStock').value) || 5
+        reorderLevel: parseInt(document.getElementById('itemMinStock').value) || 5
     };
     
     if (editingProductId) {
