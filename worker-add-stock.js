@@ -70,12 +70,12 @@ function generateSKU() {
         return;
     }
     
-    // Get location prefix based on user location
+    // Get location prefix based on user location ID
     const locationPrefixes = {
-        'otun': 'OTN',
-        'ikere': 'IKR',
-        'ado': 'ADO',
-        'oye': 'OYE'
+        1: 'OTN',  // Otun Ekiti
+        2: 'IKR',  // Ikere Ekiti
+        3: 'ADO',  // Ado Ekiti
+        4: 'OYE'   // Oye Ekiti
     };
     
     const locationPrefix = locationPrefixes[userLocation] || 'LOC';
