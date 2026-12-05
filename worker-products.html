@@ -94,9 +94,9 @@
                 </a>
             </div>
 
-            <div class="toolbar" style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
-                <div class="filter-group" style="display: flex; gap: 0.75rem; flex-wrap: wrap; flex: 1;">
-                    <select class="filter-select" id="categoryFilter" style="min-width: 150px;">
+            <div class="toolbar" style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                <div class="filter-group" style="display: flex; gap: 0.5rem; align-items: center; flex: 1;">
+                    <select class="filter-select" id="categoryFilter" style="padding: 0.5rem 2rem 0.5rem 0.75rem; border-radius: 20px; border: 1px solid var(--border); background: var(--bg-secondary); font-size: 0.85rem; cursor: pointer; min-width: 140px;">
                         <option value="">All Categories</option>
                         <option value="Lubricant Oil">Lubricant Oil</option>
                         <option value="Engine Oil">Engine Oil</option>
@@ -111,14 +111,14 @@
                         <option value="Other">Other</option>
                     </select>
                     
-                    <select class="filter-select" id="stockFilter" style="min-width: 150px;">
+                    <select class="filter-select" id="stockFilter" style="padding: 0.5rem 2rem 0.5rem 0.75rem; border-radius: 20px; border: 1px solid var(--border); background: var(--bg-secondary); font-size: 0.85rem; cursor: pointer; min-width: 140px;">
                         <option value="">All Stock Levels</option>
                         <option value="In Stock">In Stock</option>
                         <option value="Low Stock">Low Stock</option>
                         <option value="Out of Stock">Out of Stock</option>
                     </select>
 
-                    <select class="filter-select" id="sortFilter" style="min-width: 150px;">
+                    <select class="filter-select" id="sortFilter" style="padding: 0.5rem 2rem 0.5rem 0.75rem; border-radius: 20px; border: 1px solid var(--border); background: var(--bg-secondary); font-size: 0.85rem; cursor: pointer; min-width: 140px;">
                         <option value="name-asc">Name (A-Z)</option>
                         <option value="name-desc">Name (Z-A)</option>
                         <option value="stock-low">Stock (Low to High)</option>
@@ -128,7 +128,7 @@
                     </select>
                 </div>
 
-                <div class="products-count" style="font-size: 0.9rem; color: var(--text-secondary); white-space: nowrap;">
+                <div class="products-count" style="font-size: 0.85rem; color: var(--text-secondary); white-space: nowrap; padding: 0.5rem 1rem; background: var(--bg-secondary); border-radius: 20px; border: 1px solid var(--border);">
                     Total: <strong id="productsCount" style="color: var(--primary);">0</strong> products
                 </div>
             </div>
