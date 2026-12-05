@@ -167,6 +167,7 @@ function recordSale() {
         stockBefore: stockBefore,
         stockAfter: stockAfter,
         locationId: userLocation,
+        locationName: user.locationName,
         soldBy: user.username,
         notes: notes,
         date: new Date().toISOString()
