@@ -1,0 +1,3 @@
+# Railway looks for requirements.txt in root
+# Pointing to actual requirements in backend folder
+-r backend/requirements.txt
