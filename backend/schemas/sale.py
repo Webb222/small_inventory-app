@@ -1,28 +1,31 @@
+"""
+Sale Schemas
+"""
 from pydantic import BaseModel
-from typing import Optional
 from datetime import datetime
+from typing import Optional
 
 class SaleBase(BaseModel):
+    invoice_number: str
     product_id: int
-    customer_name: str
+    product_name: str
+    customer_name: str = "Walk-in Customer"
     quantity: int
     unit_price: float
     total_amount: float
+    payment_method: str = "cash"  # cash, transfer, card
     location_id: int
+    stock_before: Optional[int] = None
+    stock_after: Optional[int] = None
     notes: Optional[str] = None
 
 class SaleCreate(SaleBase):
     pass
 
-class Sale(SaleBase):
+class SaleResponse(SaleBase):
     id: int
-    invoice_number: str
-    product_name: str
-    location_name: str
-    stock_before: int
-    stock_after: int
     sold_by: str
-    created_at: datetime
+    sale_date: datetime
     
     class Config:
         from_attributes = True

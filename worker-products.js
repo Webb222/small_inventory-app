@@ -5,9 +5,9 @@ const user = JSON.parse(localStorage.getItem('currentUser'));
 const userLocation = user.locationId;
 
 // Initialize page
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', async function() {
     loadUserInfo();
-    loadProducts();
+    await loadProducts();
     setupEventListeners();
 });
 
@@ -17,8 +17,9 @@ function loadUserInfo() {
     document.getElementById('topWarehouse').textContent = user.locationName;
 }
 
-function loadProducts() {
-    const products = getProducts().filter(p => p.locationId === userLocation);
+async function loadProducts() {
+    const allProducts = await getProducts();
+    const products = allProducts.filter(p => p.location_id === userLocation);
     
     // Update products count
     document.getElementById('productsCount').textContent = products.length;
@@ -26,7 +27,7 @@ function loadProducts() {
     // Update low stock count (if element exists)
     const lowStockEl = document.getElementById('lowStockCount');
     if (lowStockEl) {
-        const lowStockCount = products.filter(p => p.quantity <= p.reorderLevel).length;
+        const lowStockCount = products.filter(p => p.quantity <= (p.reorder_level || 10)).length;
         lowStockEl.textContent = lowStockCount;
     }
     
@@ -42,9 +43,10 @@ function loadProducts() {
 }
 
 function getStockStatus(product) {
+    const reorderLevel = product.reorder_level || 10;
     if (product.quantity === 0) {
         return { text: 'Out of Stock', class: 'danger' };
-    } else if (product.quantity <= product.reorderLevel) {
+    } else if (product.quantity <= reorderLevel) {
         return { text: 'Low Stock', class: 'warning' };
     } else {
         return { text: 'In Stock', class: 'success' };
@@ -61,11 +63,12 @@ function setupEventListeners() {
     // Note: Logout button uses inline onclick handler in HTML
 }
 
-function searchProducts() {
+async function searchProducts() {
     const searchInput = document.getElementById('globalSearch');
     const searchTerm = searchInput ? searchInput.value.toLowerCase() : '';
     
-    let products = getProducts().filter(p => p.locationId === userLocation);
+    const allProducts = await getProducts();
+    let products = allProducts.filter(p => p.location_id === userLocation);
     
     // Apply search filter
     if (searchTerm) {

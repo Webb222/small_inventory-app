@@ -22,54 +22,62 @@ function handleLogin(e) {
     const username = document.getElementById('username').value;
     const password = document.getElementById('password').value;
     
-    // Get users from localStorage (populated by data.js)
-    let users = getStoredUsers();
+    console.log('🔐 Attempting backend login for:', username);
     
-    // If no users in localStorage, try to get from DEMO_USERS (from data.js)
-    if (users.length === 0 && typeof DEMO_USERS !== 'undefined') {
-        localStorage.setItem('users', JSON.stringify(DEMO_USERS));
-        users = DEMO_USERS;
+    // Check if AuthAPI is available
+    if (typeof window.AuthAPI === 'undefined') {
+        console.error('❌ AuthAPI not available! Make sure api.js is loaded.');
+        showNotification('System error: API not loaded', 'error');
+        return;
     }
     
-    console.log('Available users:', users.length); // Debug
-    
-    const user = users.find(u => u.username === username && u.password === password);
-    
-    if (user) {
-        // Store user session
-        const userSession = {
-            id: user.id,
-            username: user.username,
-            role: user.role,
-            name: user.name,
-            email: user.email,
-            locationId: user.locationId,
-            locationName: user.locationName,
-            loginTime: new Date().toISOString()
-        };
-        
-        localStorage.setItem('currentUser', JSON.stringify(userSession));
-        
-        // Log activity
-        addActivityLog('login', `${user.name} logged in`);
-        
-        // Show success message
-        showNotification('Login successful! Redirecting...', 'success');
-        
-        // Redirect based on role
-        setTimeout(() => {
-            redirectToDashboard(user.role);
-        }, 1000);
-    } else {
-        console.log('Login failed for:', username); // Debug
-        showNotification('Invalid username or password', 'error');
-    }
+    // Call backend API
+    window.AuthAPI.login(username, password)
+        .then(response => {
+            console.log('✅ Login successful!', response);
+            
+            // Store user session with token
+            const userSession = {
+                id: response.user.id,
+                username: response.user.username,
+                role: response.user.role,
+                name: response.user.name,
+                email: response.user.email,
+                locationId: response.user.location_id,
+                locationName: response.user.location_name,
+                token: response.access_token,  // Store JWT token
+                loginTime: new Date().toISOString()
+            };
+            
+            localStorage.setItem('currentUser', JSON.stringify(userSession));
+            
+            // Log activity to database (non-blocking - don't wait for it)
+            addActivityLog('login', `${response.user.name} logged in`)
+                .catch(err => console.warn('⚠️  Activity log failed (non-critical):', err));
+            
+            // Show success message
+            showNotification('Login successful! Redirecting...', 'success');
+            
+            // Redirect based on role
+            setTimeout(() => {
+                redirectToDashboard(response.user.role);
+            }, 500);  // Reduced from 1000ms to 500ms but keeping delay to ensure token is saved
+        })
+        .catch(error => {
+            console.error('❌ Login failed:', error);
+            showNotification('Invalid username or password', 'error');
+        });
 }
 
-function quickLogin(username, password) {
+async function quickLogin(username, password) {
     document.getElementById('username').value = username;
     document.getElementById('password').value = password;
-    document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+    
+    // Trigger the form submit which will call handleLogin
+    const form = document.getElementById('loginForm');
+    if (form) {
+        form.dispatchEvent(new Event('submit'));
+    }
 }
 
 function redirectToDashboard(role) {

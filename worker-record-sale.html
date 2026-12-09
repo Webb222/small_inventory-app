@@ -144,12 +144,24 @@
                             </div>
                             
                             <div class="form-group">
-                                <label>
-                                    <i class="fas fa-money-bill-wave"></i>
-                                    Total Amount
+                                <label for="paymentMethod">
+                                    <i class="fas fa-credit-card"></i>
+                                    Payment Method *
                                 </label>
-                                <input type="text" id="totalAmount" readonly style="background: var(--primary-light); color: var(--primary); font-weight: 700; font-size: 1.1rem;">
+                                <select id="paymentMethod" required style="padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); font-size: 0.95rem;">
+                                    <option value="cash">💵 Cash</option>
+                                    <option value="transfer">🏦 Bank Transfer</option>
+                                    <option value="card">💳 Card/POS</option>
+                                </select>
                             </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-money-bill-wave"></i>
+                                Total Amount
+                            </label>
+                            <input type="text" id="totalAmount" readonly style="background: var(--primary-light); color: var(--primary); font-weight: 700; font-size: 1.1rem;">
                         </div>
 
                         <div class="form-group">
@@ -171,6 +183,10 @@
                             <div class="summary-item">
                                 <span class="summary-label">Customer</span>
                                 <strong id="summaryCustomer">-</strong>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Payment</span>
+                                <strong id="summaryPayment">-</strong>
                             </div>
                             <div class="summary-item">
                                 <span class="summary-label">Quantity</span>
@@ -216,13 +232,14 @@
                                 <th>Invoice#</th>
                                 <th>Product</th>
                                 <th>Customer</th>
+                                <th>Payment</th>
                                 <th>Qty</th>
                                 <th>Amount</th>
                             </tr>
                         </thead>
                         <tbody id="recentSalesTable">
                             <tr>
-                                <td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-tertiary);">No sales recorded today</td>
+                                <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-tertiary);">No sales recorded today</td>
                             </tr>
                         </tbody>
                     </table>
@@ -231,7 +248,8 @@
         </div>
     </main>
 
-    <script src="data.js"></script>
+    <script src="api.js"></script>
+    <script src="data-db.js"></script>
     <script src="auth.js"></script>
     <script src="worker-record-sale.js"></script>
 </body>

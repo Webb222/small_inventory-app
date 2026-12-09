@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products Management - OilPro Inventory</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-oil-can"></i>
+                <span>OilPro Inventory</span>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="admin.html" class="nav-item">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="admin-products.html" class="nav-item active">
+                <i class="fas fa-box"></i>
+                <span>Products</span>
+            </a>
+            <a href="admin-analytics.html" class="nav-item">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics</span>
+            </a>
+            <a href="admin-audit.html" class="nav-item">
+                <i class="fas fa-clipboard-list"></i>
+                <span>Audit Trail</span>
+            </a>
+            <a href="admin-locations.html" class="nav-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>Locations</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div class="user-info">
+                    <div class="user-name">Admin User</div>
+                    <div class="user-role">Administrator</div>
+                </div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="logout()" style="margin-top: 1rem; width: 100%;">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="globalSearch" placeholder="Search products, SKU, or category..." class="global-search">
+            </div>
+
+            <div class="topbar-actions">
+                <button class="icon-btn" title="Notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge">3</span>
+                </button>
+                <button class="icon-btn" title="Settings">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard View -->
+        <div class="content-area" id="dashboardView" style="display: none;">
+            <div class="content-header">
+                <div>
+                    <h1 class="page-title">Dashboard Overview</h1>
+                    <p class="page-subtitle">Monitor your inventory performance</p>
+                </div>
+                <button class="btn btn-primary" id="addProductBtn">
+                    <i class="fas fa-plus"></i>
+                    Add Product
+                </button>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fas fa-oil-can"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Total Products</span>
+                        <span class="stat-value" id="totalProducts">0</span>
+                        <span class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> 12% from last month
+                        </span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <i class="fas fa-cubes"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Total Stock</span>
+                        <span class="stat-value" id="totalStock">0</span>
+                        <span class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> 8% increase
+                        </span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon red">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Low Stock Alert</span>
+                        <span class="stat-value alert" id="lowStockCount">0</span>
+                        <span class="stat-change negative">
+                            <i class="fas fa-arrow-down"></i> Needs attention
+                        </span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-naira-sign"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Total Value</span>
+                        <span class="stat-value" id="totalValue">₦0</span>
+                        <span class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> 15% growth
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters and Actions -->
+            <div class="toolbar">
+                <div class="filter-group">
+                    <select class="filter-select" id="categoryFilter">
+                        <option value="">All Categories</option>
+                        <option value="Engine Oil">Engine Oil</option>
+                        <option value="Hydraulic Oil">Hydraulic Oil</option>
+                        <option value="Lubricants">Lubricants</option>
+                        <option value="Le-Extra Oil">Le-Extra Oil</option>
+                        <option value="Total Oil">Total Oil</option>
+                        <option value="Gear Oil">Gear Oil</option>
+                        <option value="Brake Fluid">Brake Fluid</option>
+                    </select>
+                    
+                    <select class="filter-select" id="stockFilter">
+                        <option value="">All Stock Levels</option>
+                        <option value="low">Low Stock</option>
+                        <option value="medium">Medium Stock</option>
+                        <option value="high">In Stock</option>
+                    </select>
+
+                    <select class="filter-select" id="sortFilter">
+                        <option value="name-asc">Name (A-Z)</option>
+                        <option value="name-desc">Name (Z-A)</option>
+                        <option value="price-asc">Price (Low to High)</option>
+                        <option value="price-desc">Price (High to Low)</option>
+                        <option value="quantity-asc">Quantity (Low to High)</option>
+                        <option value="quantity-desc">Quantity (High to Low)</option>
+                    </select>
+                </div>
+
+                <div class="view-toggle">
+                    <button class="view-btn active" data-view="grid" title="Grid View">
+                        <i class="fas fa-th-large"></i>
+                    </button>
+                    <button class="view-btn" data-view="list" title="List View">
+                        <i class="fas fa-list"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="products-container grid-view" id="productsContainer">
+                <!-- Products will be inserted here dynamically -->
+            </div>
+        </div>
+
+        <!-- Products View -->
+        <div class="content-area" id="productsView">
+            <div class="content-header">
+                <div>
+                    <h1 class="page-title">Products by Location</h1>
+                    <p class="page-subtitle">View and manage products across all locations</p>
+                </div>
+            </div>
+
+            <!-- Location Filter -->
+            <div class="toolbar" style="margin-bottom: 1.5rem;">
+                <select class="filter-select" id="locationFilterProducts" style="padding: 0.65rem 1rem; border-radius: 8px; font-size: 0.95rem; min-width: 200px;">
+                    <option value="">All Locations</option>
+                </select>
+            </div>
+
+            <!-- Location Summary Stats -->
+            <div class="stats-grid" id="locationStatsGrid" style="margin-bottom: 2rem;">
+                <!-- Stats will be inserted here -->
+            </div>
+
+            <!-- Products List -->
+            <div class="card">
+                <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3 class="section-title"><i class="fas fa-box-open"></i> <span id="productsLocationTitle">All Products</span></h3>
+                    <div style="color: var(--text-secondary); font-size: 0.9rem;">
+                        Total: <strong id="locationProductCount" style="color: var(--primary);">0</strong> products
+                    </div>
+                </div>
+                <div class="products-container grid-view" id="locationProductsContainer">
+                    <!-- Products will be inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Categories View -->
+        <div class="content-area" id="categoriesView" style="display: none;">
+            <div class="content-header">
+                <div>
+                    <h1 class="page-title">Category Breakdown by Location</h1>
+                    <p class="page-subtitle">View product distribution across categories and locations</p>
+                </div>
+            </div>
+
+            <!-- Location Filter for Categories -->
+            <div class="toolbar" style="margin-bottom: 1.5rem;">
+                <select class="filter-select" id="locationFilterCategories" style="padding: 0.65rem 1rem; border-radius: 8px; font-size: 0.95rem; min-width: 200px;">
+                    <option value="">All Locations</option>
+                </select>
+            </div>
+
+            <!-- Categories Grid -->
+            <div id="categoriesGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                <!-- Categories will be inserted here -->
+            </div>
+
+            <!-- Detailed Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="section-title"><i class="fas fa-table"></i> Detailed Category Breakdown</h3>
+                </div>
+                <div style="overflow-x: auto; padding: 1.5rem;">
+                    <table id="categoriesTable" style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: var(--bg-tertiary); border-bottom: 2px solid var(--border);">
+                                <th style="padding: 1rem; text-align: left; font-weight: 600;">Location</th>
+                                <th style="padding: 1rem; text-align: left; font-weight: 600;">Category</th>
+                                <th style="padding: 1rem; text-align: center; font-weight: 600;">Products</th>
+                                <th style="padding: 1rem; text-align: center; font-weight: 600;">Total Stock</th>
+                                <th style="padding: 1rem; text-align: right; font-weight: 600;">Total Value</th>
+                            </tr>
+                        </thead>
+                        <tbody id="categoriesTableBody">
+                            <!-- Table rows will be inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications View -->
+        <div class="content-area" id="notificationsView" style="display: none;">
+            <div class="content-header">
+                <div>
+                    <h1 class="page-title">Notifications</h1>
+                    <p class="page-subtitle">System alerts and activity updates</p>
+                </div>
+                <button class="btn btn-secondary" id="clearAllNotifications">
+                    <i class="fas fa-check-double"></i>
+                    Mark All as Read
+                </button>
+            </div>
+
+            <!-- Notification Filters -->
+            <div class="toolbar" style="margin-bottom: 1.5rem;">
+                <div class="filter-group">
+                    <select class="filter-select" id="notificationTypeFilter">
+                        <option value="">All Types</option>
+                        <option value="low_stock">Low Stock Alerts</option>
+                        <option value="out_of_stock">Out of Stock</option>
+                        <option value="product_add">New Products</option>
+                        <option value="sale">Sales</option>
+                        <option value="system">System</option>
+                    </select>
+                    
+                    <select class="filter-select" id="notificationStatusFilter">
+                        <option value="unread">Unread Only</option>
+                        <option value="all">All Notifications</option>
+                        <option value="read">Read Only</option>
+                    </select>
+
+                    <select class="filter-select" id="notificationLocationFilter">
+                        <option value="">All Locations</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Notifications Summary Cards -->
+            <div class="stats-grid" style="margin-bottom: 2rem;">
+                <div class="stat-card">
+                    <div class="stat-icon red">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Critical Alerts</span>
+                        <span class="stat-value" id="criticalAlertsCount">0</span>
+                        <span class="stat-change">Out of stock items</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Low Stock</span>
+                        <span class="stat-value" id="lowStockAlertsCount">0</span>
+                        <span class="stat-change">Needs attention</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Unread</span>
+                        <span class="stat-value" id="unreadNotificationsCount">0</span>
+                        <span class="stat-change">New notifications</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Today</span>
+                        <span class="stat-value" id="todayNotificationsCount">0</span>
+                        <span class="stat-change">Last 24 hours</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notifications List -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="section-title"><i class="fas fa-list"></i> All Notifications</h3>
+                </div>
+                <div id="notificationsList" style="padding: 1rem;">
+                    <!-- Notifications will be inserted here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal for Add/Edit Product -->
+    <div class="modal" id="productModal">
+        <div class="modal-overlay"></div>
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2 id="modalTitle">
+                    <i class="fas fa-box"></i>
+                    Add New Product
+                </h2>
+                <button class="close-btn" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="productForm">
+                <div class="form-content">
+                    <div class="form-section">
+                        <h3 class="section-title">Basic Information</h3>
+                        
+                        <div class="form-group">
+                            <label for="itemName">
+                                <i class="fas fa-tag"></i>
+                                Product Name
+                            </label>
+                            <input type="text" id="itemName" placeholder="Enter product name" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="itemSKU">
+                                    <i class="fas fa-barcode"></i>
+                                    SKU Code
+                                </label>
+                                <input type="text" id="itemSKU" placeholder="e.g., LAP-001" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="itemCategory">
+                                    <i class="fas fa-folder"></i>
+                                    Category
+                                </label>
+                                <select id="itemCategory" required>
+                                    <option value="">Select Category</option>
+                                    <option value="Engine Oil">Engine Oil</option>
+                                    <option value="Hydraulic Oil">Hydraulic Oil</option>
+                                    <option value="Lubricants">Lubricants</option>
+                                    <option value="Le-Extra Oil">Le-Extra Oil</option>
+                                    <option value="Total Oil">Total Oil</option>
+                                    <option value="Gear Oil">Gear Oil</option>
+                                    <option value="Brake Fluid">Brake Fluid</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="itemImage">
+                                <i class="fas fa-image"></i>
+                                Product Image URL
+                            </label>
+                            <input type="url" id="itemImage" placeholder="https://example.com/image.jpg">
+                            <small>Paste an image URL from the web</small>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3 class="section-title">Pricing & Stock</h3>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="itemPrice">
+                                    <i class="fas fa-naira-sign"></i>
+                                    Price (Naira)
+                                </label>
+                                <input type="number" id="itemPrice" placeholder="0.00" step="0.01" min="0" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="itemQuantity">
+                                    <i class="fas fa-cubes"></i>
+                                    Quantity
+                                </label>
+                                <input type="number" id="itemQuantity" placeholder="0" min="0" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="itemMinStock">
+                                <i class="fas fa-bell"></i>
+                                Minimum Stock Alert
+                            </label>
+                            <input type="number" id="itemMinStock" placeholder="5" min="0" value="5">
+                            <small>Get notified when stock falls below this level</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">
+                        <i class="fas fa-times"></i>
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        Save Product
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="data-db.js"></script>
+    <script src="api.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Locations Overview - OilPro Inventory</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-oil-can"></i>
+                <span>OilPro Inventory</span>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="admin.html" class="nav-item">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="admin-products.html" class="nav-item">
+                <i class="fas fa-box"></i>
+                <span>Products</span>
+            </a>
+            <a href="admin-analytics.html" class="nav-item">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics</span>
+            </a>
+            <a href="admin-audit.html" class="nav-item">
+                <i class="fas fa-clipboard-list"></i>
+                <span>Audit Trail</span>
+            </a>
+            <a href="admin-locations.html" class="nav-item active">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>Locations</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div class="user-info">
+                    <div class="user-name" id="userName">Admin User</div>
+                    <div class="user-role">Administrator</div>
+                </div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="logout()" style="margin-top: 1rem; width: 100%;">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="page-breadcrumb">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics & Reports</span>
+            </div>
+
+            <div class="topbar-actions">
+                <button class="btn btn-primary btn-sm" onclick="exportReport()">
+                    <i class="fas fa-download"></i>
+                    Export Report
+                </button>
+            </div>
+        </header>
+
+        <!-- Analytics View -->
+        <div class="content-area" id="analyticsView" style="display: none;">
+            <!-- Period Selector -->
+            <div class="period-selector">
+                <button class="period-btn active" data-period="today" onclick="changePeriod('today')">
+                    <i class="fas fa-calendar-day"></i>
+                    Today
+                </button>
+                <button class="period-btn" data-period="2m" onclick="changePeriod('2m')">
+                    <i class="fas fa-calendar-week"></i>
+                    2 Months
+                </button>
+                <button class="period-btn" data-period="6m" onclick="changePeriod('6m')">
+                    <i class="fas fa-calendar-alt"></i>
+                    6 Months
+                </button>
+                <button class="period-btn" data-period="1y" onclick="changePeriod('1y')">
+                    <i class="fas fa-calendar"></i>
+                    1 Year
+                </button>
+            </div>
+
+            <!-- Summary Stats -->
+            <div class="analytics-summary">
+                <div class="summary-card revenue">
+                    <div class="summary-icon">
+                        <i class="fas fa-naira-sign"></i>
+                    </div>
+                    <div class="summary-content">
+                        <span class="summary-label">Total Revenue</span>
+                        <span class="summary-value" id="totalRevenue">₦0</span>
+                        <span class="summary-change" id="revenueChange">+0%</span>
+                    </div>
+                </div>
+
+                <div class="summary-card sales">
+                    <div class="summary-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="summary-content">
+                        <span class="summary-label">Total Sales</span>
+                        <span class="summary-value" id="totalSales">0</span>
+                        <span class="summary-change" id="salesChange">+0%</span>
+                    </div>
+                </div>
+
+                <div class="summary-card avg-order">
+                    <div class="summary-icon">
+                        <i class="fas fa-receipt"></i>
+                    </div>
+                    <div class="summary-content">
+                        <span class="summary-label">Avg. Order Value</span>
+                        <span class="summary-value" id="avgOrder">₦0</span>
+                    </div>
+                </div>
+
+                <div class="summary-card products">
+                    <div class="summary-icon">
+                        <i class="fas fa-box"></i>
+                    </div>
+                    <div class="summary-content">
+                        <span class="summary-label">Products Sold</span>
+                        <span class="summary-value" id="productsSold">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Revenue Chart -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3><i class="fas fa-chart-area"></i> Revenue Trend</h3>
+                    <div class="chart-legend" id="revenueLegend"></div>
+                </div>
+                <canvas id="revenueChart"></canvas>
+            </div>
+
+            <!-- Location Performance -->
+            <div class="performance-grid">
+                <!-- Location Rankings -->
+                <div class="performance-card">
+                    <h3><i class="fas fa-trophy"></i> Location Performance Rankings</h3>
+                    <div class="rankings-list" id="locationRankings">
+                        <!-- Rankings will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- Sales Distribution Chart -->
+                <div class="performance-card">
+                    <h3><i class="fas fa-chart-pie"></i> Sales Distribution by Location</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="salesPieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Location Comparison -->
+            <div class="comparison-section">
+                <h3><i class="fas fa-balance-scale"></i> Location Comparison & Peer Review</h3>
+                <div class="comparison-grid" id="locationComparison">
+                    <!-- Location cards will be inserted here -->
+                </div>
+            </div>
+
+            <!-- Top Products -->
+            <div class="top-products-section">
+                <h3><i class="fas fa-star"></i> Top Selling Products</h3>
+                <div class="top-products-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Product</th>
+                                <th>Location</th>
+                                <th>Units Sold</th>
+                                <th>Revenue</th>
+                                <th>Trend</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topProductsBody">
+                            <!-- Products will be inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Sales by Category -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3><i class="fas fa-tags"></i> Sales by Category</h3>
+                </div>
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Audit Trail View -->
+        <div class="content-area" id="auditView" style="display: none;">
+            <div class="content-header">
+                <div>
+                    <h1 class="page-title">Audit Trail</h1>
+                    <p class="page-subtitle">Complete activity log across all locations</p>
+                </div>
+            </div>
+
+            <!-- Audit Filters -->
+            <div class="audit-filters">
+                <select class="filter-select" id="auditLocationFilter">
+                    <option value="">All Locations</option>
+                </select>
+                <select class="filter-select" id="auditActionFilter">
+                    <option value="">All Actions</option>
+                    <option value="login">Login</option>
+                    <option value="logout">Logout</option>
+                    <option value="product_add">Product Added</option>
+                    <option value="product_update">Product Updated</option>
+                    <option value="stock_update">Stock Updated</option>
+                    <option value="sale">Sale Recorded</option>
+                </select>
+                <input type="date" class="filter-select" id="auditDateFilter">
+            </div>
+
+            <div class="audit-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>User</th>
+                            <th>Location</th>
+                            <th>Action</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody id="auditTableBody">
+                        <!-- Audit logs will be inserted here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Locations View -->
+        <div class="content-area active-view" id="locationsView">
+            <div class="content-header">
+                <div>
+                    <h1 class="page-title">Locations Overview</h1>
+                    <p class="page-subtitle">Manage and monitor all store locations</p>
+                </div>
+            </div>
+
+            <div class="locations-grid" id="locationsGrid">
+                <!-- Location cards will be inserted here -->
+            </div>
+        </div>
+    </main>
+
+    <script src="auth.js"></script>
+    <script src="api.js"></script>
+    <script src="data-db.js"></script>
+    <script src="admin-analytics.js"></script>
+</body>
+</html>

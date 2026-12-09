@@ -21,21 +21,25 @@
         </div>
         
         <nav class="sidebar-nav">
-            <a href="#" class="nav-item active" data-view="dashboard">
+            <a href="admin.html" class="nav-item active">
                 <i class="fas fa-th-large"></i>
                 <span>Dashboard</span>
             </a>
-            <a href="#" class="nav-item" data-view="products">
+            <a href="admin-products.html" class="nav-item">
                 <i class="fas fa-box"></i>
                 <span>Products</span>
             </a>
             <a href="admin-analytics.html" class="nav-item">
                 <i class="fas fa-chart-line"></i>
-                <span>Analytics & Reports</span>
+                <span>Analytics</span>
             </a>
-            <a href="#" class="nav-item" data-view="categories">
-                <i class="fas fa-tags"></i>
-                <span>Categories</span>
+            <a href="admin-audit.html" class="nav-item">
+                <i class="fas fa-clipboard-list"></i>
+                <span>Audit Trail</span>
+            </a>
+            <a href="admin-locations.html" class="nav-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>Locations</span>
             </a>
         </nav>
 
@@ -153,11 +157,13 @@
                 <div class="filter-group">
                     <select class="filter-select" id="categoryFilter">
                         <option value="">All Categories</option>
-                        <option value="Electronics">Electronics</option>
-                        <option value="Furniture">Furniture</option>
-                        <option value="Clothing">Clothing</option>
-                        <option value="Food">Food</option>
-                        <option value="Office Supplies">Office Supplies</option>
+                        <option value="Engine Oil">Engine Oil</option>
+                        <option value="Hydraulic Oil">Hydraulic Oil</option>
+                        <option value="Lubricants">Lubricants</option>
+                        <option value="Le-Extra Oil">Le-Extra Oil</option>
+                        <option value="Total Oil">Total Oil</option>
+                        <option value="Gear Oil">Gear Oil</option>
+                        <option value="Brake Fluid">Brake Fluid</option>
                     </select>
                     
                     <select class="filter-select" id="stockFilter">
@@ -227,6 +233,146 @@
                 </div>
             </div>
         </div>
+
+        <!-- Categories View -->
+        <div class="content-area" id="categoriesView" style="display: none;">
+            <div class="content-header">
+                <div>
+                    <h1 class="page-title">Category Breakdown by Location</h1>
+                    <p class="page-subtitle">View product distribution across categories and locations</p>
+                </div>
+            </div>
+
+            <!-- Location Filter for Categories -->
+            <div class="toolbar" style="margin-bottom: 1.5rem;">
+                <select class="filter-select" id="locationFilterCategories" style="padding: 0.65rem 1rem; border-radius: 8px; font-size: 0.95rem; min-width: 200px;">
+                    <option value="">All Locations</option>
+                </select>
+            </div>
+
+            <!-- Categories Grid -->
+            <div id="categoriesGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                <!-- Categories will be inserted here -->
+            </div>
+
+            <!-- Detailed Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="section-title"><i class="fas fa-table"></i> Detailed Category Breakdown</h3>
+                </div>
+                <div style="overflow-x: auto; padding: 1.5rem;">
+                    <table id="categoriesTable" style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: var(--bg-tertiary); border-bottom: 2px solid var(--border);">
+                                <th style="padding: 1rem; text-align: left; font-weight: 600;">Location</th>
+                                <th style="padding: 1rem; text-align: left; font-weight: 600;">Category</th>
+                                <th style="padding: 1rem; text-align: center; font-weight: 600;">Products</th>
+                                <th style="padding: 1rem; text-align: center; font-weight: 600;">Total Stock</th>
+                                <th style="padding: 1rem; text-align: right; font-weight: 600;">Total Value</th>
+                            </tr>
+                        </thead>
+                        <tbody id="categoriesTableBody">
+                            <!-- Table rows will be inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications View -->
+        <div class="content-area" id="notificationsView" style="display: none;">
+            <div class="content-header">
+                <div>
+                    <h1 class="page-title">Notifications</h1>
+                    <p class="page-subtitle">System alerts and activity updates</p>
+                </div>
+                <button class="btn btn-secondary" id="clearAllNotifications">
+                    <i class="fas fa-check-double"></i>
+                    Mark All as Read
+                </button>
+            </div>
+
+            <!-- Notification Filters -->
+            <div class="toolbar" style="margin-bottom: 1.5rem;">
+                <div class="filter-group">
+                    <select class="filter-select" id="notificationTypeFilter">
+                        <option value="">All Types</option>
+                        <option value="low_stock">Low Stock Alerts</option>
+                        <option value="out_of_stock">Out of Stock</option>
+                        <option value="product_add">New Products</option>
+                        <option value="sale">Sales</option>
+                        <option value="system">System</option>
+                    </select>
+                    
+                    <select class="filter-select" id="notificationStatusFilter">
+                        <option value="unread">Unread Only</option>
+                        <option value="all">All Notifications</option>
+                        <option value="read">Read Only</option>
+                    </select>
+
+                    <select class="filter-select" id="notificationLocationFilter">
+                        <option value="">All Locations</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Notifications Summary Cards -->
+            <div class="stats-grid" style="margin-bottom: 2rem;">
+                <div class="stat-card">
+                    <div class="stat-icon red">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Critical Alerts</span>
+                        <span class="stat-value" id="criticalAlertsCount">0</span>
+                        <span class="stat-change">Out of stock items</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Low Stock</span>
+                        <span class="stat-value" id="lowStockAlertsCount">0</span>
+                        <span class="stat-change">Needs attention</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Unread</span>
+                        <span class="stat-value" id="unreadNotificationsCount">0</span>
+                        <span class="stat-change">New notifications</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Today</span>
+                        <span class="stat-value" id="todayNotificationsCount">0</span>
+                        <span class="stat-change">Last 24 hours</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notifications List -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="section-title"><i class="fas fa-list"></i> All Notifications</h3>
+                </div>
+                <div id="notificationsList" style="padding: 1rem;">
+                    <!-- Notifications will be inserted here -->
+                </div>
+            </div>
+        </div>
     </main>
 
     <!-- Modal for Add/Edit Product -->
@@ -272,11 +418,13 @@
                                 </label>
                                 <select id="itemCategory" required>
                                     <option value="">Select Category</option>
-                                    <option value="Electronics">Electronics</option>
-                                    <option value="Furniture">Furniture</option>
-                                    <option value="Clothing">Clothing</option>
-                                    <option value="Food">Food</option>
-                                    <option value="Office Supplies">Office Supplies</option>
+                                    <option value="Engine Oil">Engine Oil</option>
+                                    <option value="Hydraulic Oil">Hydraulic Oil</option>
+                                    <option value="Lubricants">Lubricants</option>
+                                    <option value="Le-Extra Oil">Le-Extra Oil</option>
+                                    <option value="Total Oil">Total Oil</option>
+                                    <option value="Gear Oil">Gear Oil</option>
+                                    <option value="Brake Fluid">Brake Fluid</option>
                                 </select>
                             </div>
                         </div>
@@ -338,7 +486,8 @@
     </div>
 
     <script src="auth.js"></script>
-    <script src="data.js"></script>
+    <script src="data-db.js"></script>
+    <script src="api.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

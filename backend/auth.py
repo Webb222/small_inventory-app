@@ -37,7 +37,15 @@ def decode_token(token: str) -> dict:
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
         return payload
-    except JWTError:
+    except jwt.ExpiredSignatureError:
+        print("❌ Token expired")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Token has expired",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    except jwt.JWTError as e:
+        print(f"❌ JWT decode error: {e}")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Could not validate credentials",
@@ -46,17 +54,31 @@ def decode_token(token: str) -> dict:
 
 async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> dict:
     """Get current user from JWT token"""
-    token = credentials.credentials
-    payload = decode_token(token)
-    
-    user_id: int = payload.get("sub")
-    if user_id is None:
+    try:
+        token = credentials.credentials
+        print(f"🔍 Validating token: {token[:20]}...")
+        payload = decode_token(token)
+        
+        user_id_str: str = payload.get("sub")
+        if user_id_str is None:
+            print("❌ Token validation failed: no user_id in payload")
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Could not validate credentials"
+            )
+        
+        # Convert sub back to int
+        user_id = int(user_id_str)
+        payload["sub"] = user_id
+        
+        print(f"✅ Token valid for user_id: {user_id}")
+        return payload
+    except Exception as e:
+        print(f"❌ Token validation error: {e}")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Could not validate credentials"
         )
-    
-    return payload
 
 async def get_current_admin(current_user: dict = Depends(get_current_user)) -> dict:
     """Check if current user is admin"""

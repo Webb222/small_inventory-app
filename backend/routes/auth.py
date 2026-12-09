@@ -1,30 +1,29 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from datetime import timedelta
-from database import get_supabase
+from sqlalchemy.orm import Session
+from database import get_db
 from schemas.user import UserLogin, Token, UserCreate, User
+from models.user import User as UserModel
+from models.activity_log import ActivityLog
 from auth import verify_password, get_password_hash, create_access_token, get_current_user
 from config import settings
 
 router = APIRouter()
 
 @router.post("/login", response_model=Token)
-async def login(user_login: UserLogin):
+async def login(user_login: UserLogin, db: Session = Depends(get_db)):
     """Login user and return JWT token"""
-    supabase = get_supabase()
-    
     # Get user from database
-    response = supabase.table("users").select("*").eq("username", user_login.username).execute()
+    user = db.query(UserModel).filter(UserModel.username == user_login.username).first()
     
-    if not response.data or len(response.data) == 0:
+    if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect username or password"
         )
     
-    user = response.data[0]
-    
     # Verify password
-    if not verify_password(user_login.password, user["password_hash"]):
+    if not verify_password(user_login.password, user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect username or password"
@@ -34,40 +33,49 @@ async def login(user_login: UserLogin):
     access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = create_access_token(
         data={
-            "sub": user["id"],
-            "username": user["username"],
-            "role": user["role"],
-            "location_id": user["location_id"]
+            "sub": str(user.id),  # Convert to string for JWT
+            "username": user.username,
+            "role": user.role,
+            "location_id": user.location_id
         },
         expires_delta=access_token_expires
     )
     
     # Log activity
-    supabase.table("activity_logs").insert({
-        "user_id": user["id"],
-        "user_name": user["name"],
-        "location_id": user["location_id"],
-        "location_name": user.get("location_name"),
-        "action": "login",
-        "description": f"{user['name']} logged in"
-    }).execute()
+    # Get location name from location table
+    from models.location import Location
+    location = db.query(Location).filter(Location.id == user.location_id).first()
+    location_name = location.name if location else "Unknown"
+    
+    log = ActivityLog(
+        user_id=user.id,
+        user_name=user.name,
+        user_role=user.role,
+        location_id=user.location_id,
+        location_name=location_name,
+        action="login",
+        description=f"{user.name} logged in"
+    )
+    db.add(log)
+    db.commit()
     
     return {
         "access_token": access_token,
         "token_type": "bearer",
         "user": {
-            "id": user["id"],
-            "username": user["username"],
-            "email": user["email"],
-            "name": user["name"],
-            "role": user["role"],
-            "location_id": user["location_id"],
-            "created_at": user["created_at"]
+            "id": user.id,
+            "username": user.username,
+            "email": user.email,
+            "name": user.name,
+            "role": user.role,
+            "location_id": user.location_id,
+            "location_name": location_name,
+            "created_at": user.created_at
         }
     }
 
 @router.post("/register", response_model=User)
-async def register(user_create: UserCreate, current_user: dict = Depends(get_current_user)):
+async def register(user_create: UserCreate, current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
     """Register a new user (Admin only)"""
     # Only admins can create users
     if current_user.get("role") != "admin":
@@ -76,19 +84,15 @@ async def register(user_create: UserCreate, current_user: dict = Depends(get_cur
             detail="Not enough permissions"
         )
     
-    supabase = get_supabase()
-    
     # Check if username exists
-    response = supabase.table("users").select("id").eq("username", user_create.username).execute()
-    if response.data and len(response.data) > 0:
+    if db.query(UserModel).filter(UserModel.username == user_create.username).first():
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Username already exists"
         )
     
     # Check if email exists
-    response = supabase.table("users").select("id").eq("email", user_create.email).execute()
-    if response.data and len(response.data) > 0:
+    if db.query(UserModel).filter(UserModel.email == user_create.email).first():
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Email already exists"
@@ -98,58 +102,48 @@ async def register(user_create: UserCreate, current_user: dict = Depends(get_cur
     password_hash = get_password_hash(user_create.password)
     
     # Create user
-    new_user = {
-        "username": user_create.username,
-        "email": user_create.email,
-        "password_hash": password_hash,
-        "name": user_create.name,
-        "role": user_create.role,
-        "location_id": user_create.location_id
-    }
+    new_user = UserModel(
+        username=user_create.username,
+        email=user_create.email,
+        password_hash=password_hash,
+        name=user_create.name,
+        role=user_create.role,
+        location_id=user_create.location_id
+    )
     
-    response = supabase.table("users").insert(new_user).execute()
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
     
-    if not response.data:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to create user"
-        )
-    
-    return response.data[0]
+    return new_user
 
 @router.get("/me", response_model=User)
-async def get_current_user_info(current_user: dict = Depends(get_current_user)):
+async def get_current_user_info(current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
     """Get current logged-in user information"""
-    supabase = get_supabase()
+    user = db.query(UserModel).filter(UserModel.id == current_user["sub"]).first()
     
-    response = supabase.table("users").select("*").eq("id", current_user["sub"]).execute()
-    
-    if not response.data:
+    if not user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="User not found"
         )
     
-    return response.data[0]
+    return user
 
 @router.post("/logout")
-async def logout(current_user: dict = Depends(get_current_user)):
+async def logout(current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
     """Logout user (log activity)"""
-    supabase = get_supabase()
+    user = db.query(UserModel).filter(UserModel.id == current_user["sub"]).first()
     
-    # Get user details
-    response = supabase.table("users").select("*").eq("id", current_user["sub"]).execute()
-    
-    if response.data:
-        user = response.data[0]
-        # Log activity
-        supabase.table("activity_logs").insert({
-            "user_id": user["id"],
-            "user_name": user["name"],
-            "location_id": user["location_id"],
-            "location_name": user.get("location_name"),
-            "action": "logout",
-            "description": f"{user['name']} logged out"
-        }).execute()
+    if user:
+        log = ActivityLog(
+            user_id=user.id,
+            user_name=user.name,
+            location_id=user.location_id,
+            action="logout",
+            description=f"{user.name} logged out"
+        )
+        db.add(log)
+        db.commit()
     
     return {"message": "Logged out successfully"}

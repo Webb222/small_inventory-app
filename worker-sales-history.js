@@ -8,10 +8,10 @@ let allSales = [];
 let filteredSales = [];
 
 // Initialize page
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', async function() {
     loadUserInfo();
-    loadAllSales();
-    loadProductFilter();
+    await loadAllSales();
+    await loadProductFilter();
     setupEventListeners();
     displaySales();
 });
@@ -22,21 +22,23 @@ function loadUserInfo() {
     document.getElementById('topWarehouse').textContent = user.locationName;
 }
 
-function loadAllSales() {
-    allSales = getSales()
-        .filter(s => s.locationId === userLocation)
-        .sort((a, b) => new Date(b.date) - new Date(a.date));
+async function loadAllSales() {
+    const sales = await getSales();
+    allSales = sales
+        .filter(s => s.location_id === userLocation)
+        .sort((a, b) => new Date(b.sale_date) - new Date(a.sale_date));
     
     filteredSales = [...allSales];
 }
 
-function loadProductFilter() {
-    const products = getProducts().filter(p => p.locationId === userLocation);
+async function loadProductFilter() {
+    const products = await getProducts();
+    const locationProducts = products.filter(p => p.location_id === userLocation);
     const select = document.getElementById('filterProduct');
     
     select.innerHTML = '<option value="">All Products</option>';
     
-    products.forEach(product => {
+    locationProducts.forEach(product => {
         const option = document.createElement('option');
         option.value = product.id;
         option.textContent = product.name;
@@ -47,11 +49,11 @@ function loadProductFilter() {
 function setupEventListeners() {
     // Period filter change
     document.getElementById('filterPeriod').addEventListener('change', function() {
-        const customGroups = document.querySelectorAll('#customDateGroup, #customDateGroup2');
+        const customGroup = document.getElementById('customDateGroup');
         if (this.value === 'custom') {
-            customGroups.forEach(group => group.style.display = 'block');
+            customGroup.style.display = 'block';
         } else {
-            customGroups.forEach(group => group.style.display = 'none');
+            customGroup.style.display = 'none';
         }
     });
 
@@ -79,22 +81,22 @@ function applyFilters() {
     switch (period) {
         case 'today':
             const today = now.toISOString().split('T')[0];
-            filteredSales = filteredSales.filter(s => s.date.startsWith(today));
+            filteredSales = filteredSales.filter(s => s.sale_date.startsWith(today));
             break;
         case 'week':
             const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-            filteredSales = filteredSales.filter(s => new Date(s.date) >= weekAgo);
+            filteredSales = filteredSales.filter(s => new Date(s.sale_date) >= weekAgo);
             break;
         case 'month':
             const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-            filteredSales = filteredSales.filter(s => new Date(s.date) >= monthAgo);
+            filteredSales = filteredSales.filter(s => new Date(s.sale_date) >= monthAgo);
             break;
         case 'custom':
             const startDate = document.getElementById('startDate').value;
             const endDate = document.getElementById('endDate').value;
             if (startDate && endDate) {
                 filteredSales = filteredSales.filter(s => {
-                    const saleDate = s.date.split('T')[0];
+                    const saleDate = s.sale_date.split('T')[0];
                     return saleDate >= startDate && saleDate <= endDate;
                 });
             }
@@ -103,7 +105,7 @@ function applyFilters() {
 
     // Filter by product
     if (productId) {
-        filteredSales = filteredSales.filter(s => s.productId === productId);
+        filteredSales = filteredSales.filter(s => s.product_id === productId);
     }
 
     displaySales();
@@ -114,9 +116,7 @@ function resetFilters() {
     document.getElementById('filterProduct').value = '';
     document.getElementById('startDate').value = '';
     document.getElementById('endDate').value = '';
-    document.querySelectorAll('#customDateGroup, #customDateGroup2').forEach(group => {
-        group.style.display = 'none';
-    });
+    document.getElementById('customDateGroup').style.display = 'none';
     
     filteredSales = [...allSales];
     displaySales();
@@ -129,7 +129,7 @@ function displaySales() {
 
 function updateSummary() {
     const totalSales = filteredSales.length;
-    const totalRevenue = filteredSales.reduce((sum, sale) => sum + sale.totalAmount, 0);
+    const totalRevenue = filteredSales.reduce((sum, sale) => sum + sale.total_amount, 0);
     const totalItems = filteredSales.reduce((sum, sale) => sum + sale.quantity, 0);
     const avgSale = totalSales > 0 ? totalRevenue / totalSales : 0;
 
@@ -143,22 +143,23 @@ function updateTable() {
     const tbody = document.getElementById('salesTable');
     
     if (filteredSales.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="10" class="no-data">No sales found</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="11" class="no-data">No sales found</td></tr>';
         return;
     }
 
     tbody.innerHTML = filteredSales.map(sale => `
         <tr>
-            <td>${formatDate(sale.date)}</td>
-            <td>${sale.invoiceNumber}</td>
-            <td>${sale.productName}</td>
-            <td>${sale.customerName}</td>
+            <td>${formatDate(sale.sale_date)}</td>
+            <td>${sale.invoice_number}</td>
+            <td>${sale.product_name}</td>
+            <td>${sale.customer_name}</td>
+            <td>${formatPaymentMethod(sale.payment_method)}</td>
             <td>${sale.quantity}</td>
-            <td>${formatCurrency(sale.unitPrice)}</td>
-            <td>${formatCurrency(sale.totalAmount)}</td>
-            <td>${sale.stockBefore}</td>
-            <td>${sale.stockAfter}</td>
-            <td>${sale.soldBy}</td>
+            <td>${formatCurrency(sale.unit_price)}</td>
+            <td>${formatCurrency(sale.total_amount)}</td>
+            <td>${sale.stock_before || sale.stockBefore || '-'}</td>
+            <td>${sale.stock_after || sale.stockAfter || '-'}</td>
+            <td>${sale.sold_by || sale.soldBy || '-'}</td>
         </tr>
     `).join('');
 }
@@ -170,18 +171,19 @@ function exportSales() {
     }
 
     // Create CSV content
-    const headers = ['Date', 'Invoice#', 'Product', 'Customer', 'Quantity', 'Unit Price', 'Total Amount', 'Stock Before', 'Stock After', 'Sold By'];
+    const headers = ['Date', 'Invoice#', 'Product', 'Customer', 'Payment Method', 'Quantity', 'Unit Price', 'Total Amount', 'Stock Before', 'Stock After', 'Sold By'];
     const rows = filteredSales.map(sale => [
-        formatDate(sale.date),
-        sale.invoiceNumber,
-        sale.productName,
-        sale.customerName,
+        formatDate(sale.sale_date),
+        sale.invoice_number,
+        sale.product_name,
+        sale.customer_name,
+        sale.payment_method || 'N/A',
         sale.quantity,
-        sale.unitPrice,
-        sale.totalAmount,
-        sale.stockBefore,
-        sale.stockAfter,
-        sale.soldBy
+        sale.unit_price,
+        sale.total_amount,
+        sale.stock_before || sale.stockBefore || '-',
+        sale.stock_after || sale.stockAfter || '-',
+        sale.sold_by || sale.soldBy || '-'
     ]);
 
     let csvContent = headers.join(',') + '\n';
@@ -210,6 +212,18 @@ function formatDate(dateString) {
         hour: '2-digit',
         minute: '2-digit'
     });
+}
+
+function formatPaymentMethod(method) {
+    if (!method) return 'N/A';
+    
+    const paymentMap = {
+        'cash': '💵 Cash',
+        'transfer': '🏦 Transfer',
+        'card': '💳 Card'
+    };
+    
+    return paymentMap[method.toLowerCase()] || method;
 }
 
 function formatCurrency(amount) {

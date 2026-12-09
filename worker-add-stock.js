@@ -62,7 +62,7 @@ function setupEventListeners() {
     // Note: Logout button uses inline onclick handler in HTML
 }
 
-function generateSKU() {
+async function generateSKU() {
     const category = document.getElementById('productCategory').value;
     
     if (!category) {
@@ -84,8 +84,9 @@ function generateSKU() {
     const categoryPrefix = category.substring(0, 3).toUpperCase();
     
     // Count existing products in this category at this location
-    const products = getProducts().filter(p => 
-        p.locationId === userLocation && 
+    const allProducts = await getProducts();
+    const products = allProducts.filter(p => 
+        p.location_id === userLocation && 
         p.category === category
     );
     
@@ -98,7 +99,7 @@ function generateSKU() {
     document.getElementById('productSKU').value = sku;
 }
 
-function addProduct() {
+async function addProduct() {
     const productName = document.getElementById('productName').value.trim();
     let productSKU = document.getElementById('productSKU').value.trim();
     const productCategory = document.getElementById('productCategory').value;
@@ -111,84 +112,78 @@ function addProduct() {
         return;
     }
     
-    // Auto-generate SKU if empty
-    if (!productSKU) {
-        generateSKU();
-        productSKU = document.getElementById('productSKU').value.trim();
+    // Get the button and disable it
+    const addButton = document.querySelector('.btn-primary');
+    const originalText = addButton.innerHTML;
+    addButton.disabled = true;
+    addButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+    addButton.style.opacity = '0.6';
+    addButton.style.cursor = 'not-allowed';
+    
+    try {
+        // Auto-generate SKU if empty
+        if (!productSKU) {
+            await generateSKU();
+            productSKU = document.getElementById('productSKU').value.trim();
+        }
+
+        // Check if SKU already exists
+        const products = await getProducts();
+        if (products.some(p => p.sku === productSKU)) {
+            alert('A product with this SKU already exists!');
+            return;
+        }
+
+        // Create new product object for API
+        const newProduct = {
+            name: productName,
+            sku: productSKU,
+            category: productCategory,
+            price: productPrice,
+            quantity: productQuantity,
+            reorder_level: productMinStock,
+            image: selectedImageBase64 || 'https://via.placeholder.com/400x300?text=No+Image',
+            location_id: userLocation
+        };
+
+        // Save product to database via API
+        console.log('💾 Saving product to database:', newProduct);
+        const savedProduct = await window.ProductsAPI.create(newProduct);
+        console.log('✅ Product saved successfully:', savedProduct);
+
+        // Log activity
+        await addActivityLog('product_add', `Added new product: ${productName}`, {
+            sku: productSKU,
+            quantity: productQuantity,
+            price: productPrice
+        });
+
+        // Show success message
+        alert(`✅ Product added successfully!\n\nProduct: ${productName}\nSKU: ${productSKU}\nQuantity: ${productQuantity}\nPrice: ₦${productPrice.toLocaleString()}`);
+
+        // Reset form and reload
+        document.getElementById('addStockForm').reset();
+        document.getElementById('imagePreview').style.display = 'none';
+        document.getElementById('productSKU').value = '';
+        selectedImageBase64 = null;
+        await loadProducts();
+    } catch (error) {
+        console.error('❌ Failed to save product:', error);
+        alert('Failed to save product. Please try again.');
+    } finally {
+        // Re-enable button
+        addButton.disabled = false;
+        addButton.innerHTML = originalText;
+        addButton.style.opacity = '1';
+        addButton.style.cursor = 'pointer';
     }
-
-    // Check if SKU already exists
-    const products = getProducts();
-    if (products.some(p => p.sku === productSKU)) {
-        alert('A product with this SKU already exists!');
-        return;
-    }
-
-    // Create new product
-    const newProduct = {
-        id: generateProductId(),
-        name: productName,
-        sku: productSKU,
-        category: productCategory,
-        price: productPrice,
-        quantity: productQuantity,
-        reorderLevel: productMinStock,
-        image: selectedImageBase64 || 'https://via.placeholder.com/400x300?text=No+Image',
-        locationId: userLocation,
-        addedBy: user.name,
-        dateAdded: new Date().toISOString()
-    };
-
-    // Save product
-    products.push(newProduct);
-    saveProducts(products);
-    
-    // Log activity
-    addActivityLog('product_add', `Added new product: ${productName}`);
-
-    // Show success message
-    alert('Product added successfully!');
-    
-    // Reset form
-    document.getElementById('addStockForm').reset();
-    document.getElementById('imagePreview').style.display = 'none';
-    document.getElementById('productSKU').value = '';
-    selectedImageBase64 = null;
-    
-    // Reload products
-    loadProducts();
-
-    // Save product
-    products.push(newProduct);
-    saveProducts(products);
-
-    // Log activity
-    const logs = getActivityLogs();
-    logs.push({
-        id: 'LOG-' + Date.now(),
-        type: 'product_add',
-        action: `Added new product: ${productName}`,
-        details: `SKU: ${productSKU}, Quantity: ${productQuantity}, Price: ₦${productPrice.toLocaleString()}`,
-        user: user.username,
-        locationId: userLocation,
-        timestamp: new Date().toISOString()
-    });
-    saveActivityLogs(logs);
-
-    // Show success message
-    alert(`✅ Product added successfully!\n\nProduct: ${productName}\nSKU: ${productSKU}\nQuantity: ${productQuantity}\nPrice: ₦${productPrice.toLocaleString()}`);
-
-    // Reset form and reload
-    document.getElementById('addStockForm').reset();
-    document.getElementById('imagePreview').style.display = 'none';
-    selectedImageBase64 = null;
-    loadProducts();
 }
 
-function loadProducts() {
-    const products = getProducts()
-        .filter(p => p.locationId === userLocation)
-        .sort((a, b) => new Date(b.dateAdded) - new Date(a.dateAdded));
+async function loadProducts() {
+    const allProducts = await getProducts();
+    const products = allProducts
+        .filter(p => p.location_id === userLocation)
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
     const grid = document.getElementById('productsGrid');
     

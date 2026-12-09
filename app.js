@@ -21,19 +21,44 @@ document.addEventListener('DOMContentLoaded', () => {
     const userNameEl = document.querySelector('.user-name');
     if (userNameEl) userNameEl.textContent = currentUser.name;
     
-    initializeApp();
-    setupEventListeners();
-    renderProducts();
-    updateStatistics();
-    
-    // Show dashboard view by default
+    // Show dashboard view immediately
     showView('dashboard');
+    
+    // Setup event listeners
+    setupEventListeners();
+    
+    // Initialize app and load data in background
+    initializeApp().then(() => {
+        // Data loaded, now render
+        renderProducts();
+        updateStatistics();
+    });
 });
 
 // Initialize App
-function initializeApp() {
-    // Load products from data.js
-    inventory = getProducts();
+async function initializeApp() {
+    // Show loading state on products container only
+    const productsContainer = document.getElementById('productsContainer');
+    if (productsContainer) {
+        productsContainer.innerHTML = '<div style="text-align: center; padding: 3rem; color: var(--text-secondary);"><i class="fas fa-spinner fa-spin fa-2x"></i><p style="margin-top: 1rem;">Loading products...</p></div>';
+    }
+    
+    // Load products from database
+    try {
+        console.time('Loading products');
+        inventory = await getProducts();
+        console.timeEnd('Loading products');
+        console.log(`✅ Loaded ${inventory.length} products`);
+    } catch (error) {
+        console.error('Failed to load products:', error);
+        inventory = [];
+    }
+    
+    // Generate stock alerts
+    generateStockAlerts();
+    
+    // Update notification badge
+    updateNotificationBadge();
 }
 
 // Setup Event Listeners
@@ -92,10 +117,14 @@ function showView(viewName) {
         
         // Load data for specific views
         if (viewName === 'products') {
-            loadProductsView();
+            loadProductsView(); // This will call async functions internally
         } else if (viewName === 'dashboard') {
             renderProducts();
             updateStatistics();
+        } else if (viewName === 'categories') {
+            loadCategoriesView(); // This will call async functions internally
+        } else if (viewName === 'notifications') {
+            loadNotificationsView(); // This will call async functions internally
         }
     }
 }
@@ -123,9 +152,9 @@ function loadProductsView() {
 }
 
 // Filter Products by Location
-function filterProductsByLocation() {
+async function filterProductsByLocation() {
     const locationId = document.getElementById('locationFilterProducts').value;
-    const products = getProducts();
+    const products = await getProducts();
     
     let filteredProducts = products;
     let locationName = 'All Locations';
@@ -434,15 +463,41 @@ function formatNaira(amount) {
 
 // Update Statistics
 function updateStatistics() {
-    const totalProducts = inventory.length;
-    const totalStock = inventory.reduce((sum, item) => sum + item.quantity, 0);
-    const lowStockCount = inventory.filter(item => item.quantity <= (item.reorderLevel || item.minStock || 5)).length;
-    const totalValue = inventory.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    console.log('📊 Updating statistics with', inventory.length, 'products');
     
-    document.getElementById('totalProducts').textContent = totalProducts;
-    document.getElementById('totalStock').textContent = totalStock.toLocaleString();
-    document.getElementById('lowStockCount').textContent = lowStockCount;
-    document.getElementById('totalValue').textContent = formatNaira(totalValue);
+    const totalProducts = inventory.length;
+    const totalStock = inventory.reduce((sum, item) => sum + (item.quantity || 0), 0);
+    const lowStockCount = inventory.filter(item => {
+        const qty = item.quantity || 0;
+        const reorder = item.reorder_level || item.reorderLevel || item.minStock || item.min_stock || 5;
+        return qty <= reorder;
+    }).length;
+    const totalValue = inventory.reduce((sum, item) => {
+        const price = item.price || item.unit_price || 0;
+        const qty = item.quantity || 0;
+        return sum + (price * qty);
+    }, 0);
+    
+    console.log('📈 Stats:', {totalProducts, totalStock, lowStockCount, totalValue});
+    
+    const totalProductsEl = document.getElementById('totalProducts');
+    const totalStockEl = document.getElementById('totalStock');
+    const lowStockCountEl = document.getElementById('lowStockCount');
+    const totalValueEl = document.getElementById('totalValue');
+    
+    console.log('🎯 Elements found:', {
+        totalProductsEl: !!totalProductsEl,
+        totalStockEl: !!totalStockEl,
+        lowStockCountEl: !!lowStockCountEl,
+        totalValueEl: !!totalValueEl
+    });
+    
+    if (totalProductsEl) totalProductsEl.textContent = totalProducts;
+    if (totalStockEl) totalStockEl.textContent = totalStock.toLocaleString();
+    if (lowStockCountEl) lowStockCountEl.textContent = lowStockCount;
+    if (totalValueEl) totalValueEl.textContent = formatNaira(totalValue);
+    
+    console.log('✅ Statistics updated');
 }
 
 // Modal Functions
@@ -546,7 +601,23 @@ function saveToLocalStorage() {
             description: `${editingProductId ? 'Updated' : 'Added'} product`,
             timestamp: new Date().toISOString()
         });
+        
+        // Create notification for new product
+        if (!editingProductId) {
+            const lastProduct = inventory[inventory.length - 1];
+            addNotification(
+                'product_add',
+                'New Product Added',
+                `${lastProduct.name} (${lastProduct.sku}) has been added to inventory`,
+                currentUser.locationId,
+                { productId: lastProduct.id, sku: lastProduct.sku }
+            );
+        }
     }
+    
+    // Check for stock alerts after saving
+    generateStockAlerts();
+    updateNotificationBadge();
 }
 
 // Show Notification (simple toast)
@@ -589,3 +660,413 @@ style.textContent = `
     }
 `;
 document.head.appendChild(style);
+
+
+// ==================== CATEGORIES VIEW ====================
+
+// Load Categories View
+async function loadCategoriesView() {
+    const locations = getLocations();
+    
+    // Populate location filter
+    const locationFilter = document.getElementById('locationFilterCategories');
+    if (locationFilter && locationFilter.options.length === 1) {
+        locations.forEach(loc => {
+            const option = document.createElement('option');
+            option.value = loc.id;
+            option.textContent = loc.name;
+            locationFilter.appendChild(option);
+        });
+        
+        // Add event listener
+        locationFilter.addEventListener('change', renderCategoriesBreakdown);
+    }
+    
+    // Initial render
+    await renderCategoriesBreakdown();
+}
+
+// Render Categories Breakdown
+async function renderCategoriesBreakdown() {
+    const locationId = document.getElementById('locationFilterCategories')?.value;
+    const products = await getProducts();
+    const locations = getLocations();
+    
+    // Filter products by location if selected
+    let filteredProducts = products;
+    if (locationId) {
+        filteredProducts = products.filter(p => p.locationId === parseInt(locationId));
+    }
+    
+    // Group products by category
+    const categoriesMap = {};
+    filteredProducts.forEach(product => {
+        const category = product.category || 'Uncategorized';
+        if (!categoriesMap[category]) {
+            categoriesMap[category] = {
+                name: category,
+                products: [],
+                totalStock: 0,
+                totalValue: 0
+            };
+        }
+        categoriesMap[category].products.push(product);
+        categoriesMap[category].totalStock += product.quantity;
+        categoriesMap[category].totalValue += product.price * product.quantity;
+    });
+    
+    // Render category cards
+    renderCategoryCards(categoriesMap);
+    
+    // Render detailed table
+    renderCategoriesTable(locationId, locations, products);
+}
+
+// Render Category Cards
+function renderCategoryCards(categoriesMap) {
+    const grid = document.getElementById('categoriesGrid');
+    
+    if (Object.keys(categoriesMap).length === 0) {
+        grid.innerHTML = `
+            <div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-tertiary);">
+                <i class="fas fa-tags" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                <p>No categories found for this location.</p>
+            </div>
+        `;
+        return;
+    }
+    
+    // Category icons mapping
+    const categoryIcons = {
+        'Engine Oil': 'fa-oil-can',
+        'Hydraulic Oil': 'fa-tint',
+        'Lubricants': 'fa-droplet',
+        'Le-Extra Oil': 'fa-bottle-droplet',
+        'Total Oil': 'fa-gas-pump',
+        'Gear Oil': 'fa-cog',
+        'Brake Fluid': 'fa-car',
+        'Transmission Oil': 'fa-truck',
+        'Industrial Oil': 'fa-industry'
+    };
+    
+    const colors = ['purple', 'orange', 'green', 'blue', 'red', 'teal', 'pink', 'indigo', 'yellow'];
+    let colorIndex = 0;
+    
+    grid.innerHTML = Object.values(categoriesMap).map(category => {
+        const color = colors[colorIndex % colors.length];
+        colorIndex++;
+        const icon = categoryIcons[category.name] || 'fa-box';
+        
+        return `
+            <div class="stat-card" style="cursor: pointer; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                <div class="stat-icon ${color}">
+                    <i class="fas ${icon}"></i>
+                </div>
+                <div class="stat-details">
+                    <span class="stat-label">${category.name}</span>
+                    <span class="stat-value">${category.products.length}</span>
+                    <span style="font-size: 0.8rem; color: var(--text-secondary); display: block; margin-top: 0.5rem;">
+                        Stock: ${category.totalStock} | Value: ${formatNaira(category.totalValue)}
+                    </span>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+// Render Categories Table
+function renderCategoriesTable(locationId, locations, products) {
+    const tbody = document.getElementById('categoriesTableBody');
+    
+    // Build data structure: location -> category -> stats
+    const tableData = [];
+    
+    const locationsToShow = locationId 
+        ? locations.filter(l => l.id === parseInt(locationId))
+        : locations;
+    
+    locationsToShow.forEach(location => {
+        const locationProducts = products.filter(p => p.locationId === location.id);
+        
+        // Group by category
+        const categoriesMap = {};
+        locationProducts.forEach(product => {
+            const category = product.category || 'Uncategorized';
+            if (!categoriesMap[category]) {
+                categoriesMap[category] = {
+                    count: 0,
+                    totalStock: 0,
+                    totalValue: 0
+                };
+            }
+            categoriesMap[category].count++;
+            categoriesMap[category].totalStock += product.quantity;
+            categoriesMap[category].totalValue += product.price * product.quantity;
+        });
+        
+        // Add to table data
+        Object.entries(categoriesMap).forEach(([category, stats]) => {
+            tableData.push({
+                location: location.name,
+                category: category,
+                count: stats.count,
+                totalStock: stats.totalStock,
+                totalValue: stats.totalValue
+            });
+        });
+    });
+    
+    // Sort by location, then category
+    tableData.sort((a, b) => {
+        if (a.location !== b.location) {
+            return a.location.localeCompare(b.location);
+        }
+        return a.category.localeCompare(b.category);
+    });
+    
+    if (tableData.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-tertiary);">
+                    No data available
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    tbody.innerHTML = tableData.map((row, index) => `
+        <tr style="border-bottom: 1px solid var(--border); ${index % 2 === 0 ? 'background: var(--bg-secondary);' : ''}">
+            <td style="padding: 1rem;">
+                <i class="fas fa-warehouse" style="color: var(--primary); margin-right: 0.5rem;"></i>
+                ${row.location}
+            </td>
+            <td style="padding: 1rem;">
+                <i class="fas fa-tag" style="color: var(--text-secondary); margin-right: 0.5rem;"></i>
+                ${row.category}
+            </td>
+            <td style="padding: 1rem; text-align: center; font-weight: 600;">
+                ${row.count}
+            </td>
+            <td style="padding: 1rem; text-align: center; font-weight: 600;">
+                ${row.totalStock}
+            </td>
+            <td style="padding: 1rem; text-align: right; font-weight: 600; color: var(--primary);">
+                ${formatNaira(row.totalValue)}
+            </td>
+        </tr>
+    `).join('');
+}
+
+
+// ==================== NOTIFICATIONS VIEW ====================
+
+// Update notification badge
+function updateNotificationBadge() {
+    const count = getUnreadNotificationsCount();
+    const badge = document.getElementById('navNotificationCount');
+    const topbarBadge = document.querySelector('.topbar-actions .badge');
+    
+    if (badge) {
+        badge.textContent = count;
+        badge.style.display = count > 0 ? 'inline-block' : 'none';
+    }
+    
+    if (topbarBadge) {
+        topbarBadge.textContent = count;
+        topbarBadge.style.display = count > 0 ? 'inline-block' : 'none';
+    }
+}
+
+// Load Notifications View
+async function loadNotificationsView() {
+    const locations = getLocations();
+    
+    // Populate location filter
+    const locationFilter = document.getElementById('notificationLocationFilter');
+    if (locationFilter && locationFilter.options.length === 1) {
+        locations.forEach(loc => {
+            const option = document.createElement('option');
+            option.value = loc.id;
+            option.textContent = loc.name;
+            locationFilter.appendChild(option);
+        });
+        
+        // Add event listeners
+        locationFilter.addEventListener('change', renderNotifications);
+        document.getElementById('notificationTypeFilter')?.addEventListener('change', renderNotifications);
+        document.getElementById('notificationStatusFilter')?.addEventListener('change', renderNotifications);
+        document.getElementById('clearAllNotifications')?.addEventListener('click', clearAllNotifications);
+    }
+    
+    // Initial render
+    renderNotifications();
+    await updateNotificationStats();
+}
+
+// Render Notifications
+function renderNotifications() {
+    const notifications = getNotifications();
+    const typeFilter = document.getElementById('notificationTypeFilter')?.value || '';
+    const statusFilter = document.getElementById('notificationStatusFilter')?.value || 'unread';
+    const locationFilter = document.getElementById('notificationLocationFilter')?.value || '';
+    
+    // Apply filters
+    let filtered = notifications;
+    
+    if (typeFilter) {
+        filtered = filtered.filter(n => n.type === typeFilter);
+    }
+    
+    if (statusFilter === 'unread') {
+        filtered = filtered.filter(n => !n.read);
+    } else if (statusFilter === 'read') {
+        filtered = filtered.filter(n => n.read);
+    }
+    
+    if (locationFilter) {
+        filtered = filtered.filter(n => n.locationId === parseInt(locationFilter));
+    }
+    
+    const container = document.getElementById('notificationsList');
+    
+    if (filtered.length === 0) {
+        container.innerHTML = `
+            <div class="notification-empty">
+                <i class="fas fa-bell-slash"></i>
+                <h3 style="margin: 1rem 0 0.5rem 0; color: var(--text-secondary);">No notifications</h3>
+                <p>You're all caught up!</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = filtered.map(notification => createNotificationItem(notification)).join('');
+    
+    // Add event listeners
+    filtered.forEach(notification => {
+        const item = document.getElementById(`notif-${notification.id}`);
+        if (item) {
+            item.addEventListener('click', () => markNotificationRead(notification.id));
+            
+            const deleteBtn = item.querySelector('.delete-notification');
+            if (deleteBtn) {
+                deleteBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    deleteNotificationItem(notification.id);
+                });
+            }
+        }
+    });
+}
+
+// Create Notification Item HTML
+function createNotificationItem(notification) {
+    const timeAgo = getTimeAgo(notification.timestamp);
+    const iconMap = {
+        'low_stock': 'fa-exclamation-triangle',
+        'out_of_stock': 'fa-times-circle',
+        'product_add': 'fa-plus-circle',
+        'sale': 'fa-shopping-cart',
+        'system': 'fa-info-circle'
+    };
+    
+    const icon = iconMap[notification.type] || 'fa-bell';
+    
+    return `
+        <div id="notif-${notification.id}" class="notification-item ${notification.read ? '' : 'unread'}">
+            <div class="notification-icon ${notification.type}">
+                <i class="fas ${icon}"></i>
+            </div>
+            <div class="notification-content">
+                <div class="notification-header">
+                    <div class="notification-title">${notification.title}</div>
+                    <div class="notification-time">${timeAgo}</div>
+                </div>
+                <div class="notification-message">${notification.message}</div>
+                ${notification.locationName ? `
+                    <div class="notification-location">
+                        <i class="fas fa-warehouse"></i>
+                        ${notification.locationName}
+                    </div>
+                ` : ''}
+                <div class="notification-actions">
+                    ${!notification.read ? `
+                        <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); markNotificationRead('${notification.id}')">
+                            <i class="fas fa-check"></i> Mark as Read
+                        </button>
+                    ` : ''}
+                    <button class="btn btn-secondary btn-sm delete-notification">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+// Mark notification as read
+function markNotificationRead(notificationId) {
+    markNotificationAsRead(notificationId);
+    renderNotifications();
+    updateNotificationStats();
+    updateNotificationBadge();
+}
+
+// Delete notification
+function deleteNotificationItem(notificationId) {
+    if (confirm('Delete this notification?')) {
+        deleteNotification(notificationId);
+        renderNotifications();
+        updateNotificationStats();
+        updateNotificationBadge();
+    }
+}
+
+// Clear all notifications
+function clearAllNotifications() {
+    if (confirm('Mark all notifications as read?')) {
+        markAllNotificationsAsRead();
+        renderNotifications();
+        updateNotificationStats();
+        updateNotificationBadge();
+    }
+}
+
+// Update notification stats
+async function updateNotificationStats() {
+    const notifications = getNotifications();
+    const products = await getProducts();
+    
+    // Critical alerts (out of stock)
+    const criticalCount = notifications.filter(n => n.type === 'out_of_stock' && !n.read).length;
+    document.getElementById('criticalAlertsCount').textContent = criticalCount;
+    
+    // Low stock alerts
+    const lowStockCount = notifications.filter(n => n.type === 'low_stock' && !n.read).length;
+    document.getElementById('lowStockAlertsCount').textContent = lowStockCount;
+    
+    // Unread count
+    const unreadCount = getUnreadNotificationsCount();
+    document.getElementById('unreadNotificationsCount').textContent = unreadCount;
+    
+    // Today's notifications
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const todayCount = notifications.filter(n => new Date(n.timestamp) >= today).length;
+    document.getElementById('todayNotificationsCount').textContent = todayCount;
+}
+
+// Get time ago string
+function getTimeAgo(timestamp) {
+    const now = new Date();
+    const time = new Date(timestamp);
+    const diff = Math.floor((now - time) / 1000); // in seconds
+    
+    if (diff < 60) return 'Just now';
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+    if (diff < 604800) return `${Math.floor(diff / 86400)}d ago`;
+    
+    return time.toLocaleDateString();
+}

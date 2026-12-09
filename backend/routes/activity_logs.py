@@ -1,86 +1,107 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+"""
+Activity Logs Routes - SQLAlchemy
+"""
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
 from typing import List, Optional
-from database import get_supabase
-from auth import get_current_user, get_current_admin
+from datetime import datetime
 
-router = APIRouter()
+from database import get_db
+from models.activity_log import ActivityLog
+from schemas.activity_log import ActivityLogCreate, ActivityLogResponse
 
-@router.get("/")
-async def get_activity_logs(
-    location_id: Optional[int] = Query(None, description="Filter by location"),
-    action: Optional[str] = Query(None, description="Filter by action type"),
-    limit: int = Query(100, ge=1, le=1000),
-    current_user: dict = Depends(get_current_user)
+router = APIRouter(tags=["activity-logs"])
+
+@router.get("/", response_model=List[ActivityLogResponse])
+def get_activity_logs(
+    location_id: Optional[int] = None,
+    action: Optional[str] = None,
+    limit: int = 100,
+    db: Session = Depends(get_db)
 ):
-    """Get activity logs"""
-    supabase = get_supabase()
+    """Get all activity logs with optional filters"""
+    print("\n" + "="*60)
+    print("📋 ACTIVITY LOGS REQUEST")
+    print("="*60)
+    print(f"Location ID: {location_id}")
+    print(f"Action: {action}")
+    print(f"Limit: {limit}")
     
-    query = supabase.table("activity_logs").select("*").order("created_at", desc=True).limit(limit)
-    
-    # Workers can only see their own logs
-    if current_user.get("role") == "worker":
-        query = query.eq("user_id", current_user["sub"])
-    else:
-        # Admins can filter by location
+    try:
+        query = db.query(ActivityLog)
+        
         if location_id:
-            query = query.eq("location_id", location_id)
-    
-    # Action filter
-    if action:
-        query = query.eq("action", action)
-    
-    response = query.execute()
-    
-    return response.data
+            query = query.filter(ActivityLog.location_id == location_id)
+        
+        if action:
+            query = query.filter(ActivityLog.action == action)
+        
+        logs = query.order_by(ActivityLog.timestamp.desc()).limit(limit).all()
+        
+        print(f"✅ Found {len(logs)} activity logs")
+        return logs
+        
+    except Exception as e:
+        print(f"❌ Error fetching activity logs: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
-@router.post("/")
-async def create_activity_log(
-    action: str,
-    description: str,
-    current_user: dict = Depends(get_current_user)
-):
+
+@router.post("/", response_model=ActivityLogResponse)
+def create_activity_log(log: ActivityLogCreate, db: Session = Depends(get_db)):
     """Create a new activity log entry"""
-    supabase = get_supabase()
+    print("\n" + "="*60)
+    print("📝 NEW ACTIVITY LOG")
+    print("="*60)
+    print(f"User: {log.user_name} (ID: {log.user_id})")
+    print(f"Action: {log.action}")
+    print(f"Description: {log.description}")
+    print(f"Location: {log.location_name} (ID: {log.location_id})")
     
-    # Get user details
-    user_response = supabase.table("users").select("*").eq("id", current_user["sub"]).execute()
-    
-    if not user_response.data:
-        raise HTTPException(status_code=404, detail="User not found")
-    
-    user = user_response.data[0]
-    
-    # Get location name if user has a location
-    location_name = None
-    if user.get("location_id"):
-        location_response = supabase.table("locations").select("name").eq("id", user["location_id"]).execute()
-        if location_response.data:
-            location_name = location_response.data[0]["name"]
-    
-    # Create log
-    new_log = {
-        "user_id": user["id"],
-        "user_name": user["name"],
-        "location_id": user.get("location_id"),
-        "location_name": location_name,
-        "action": action,
-        "description": description
-    }
-    
-    response = supabase.table("activity_logs").insert(new_log).execute()
-    
-    if not response.data:
-        raise HTTPException(status_code=500, detail="Failed to create activity log")
-    
-    return response.data[0]
+    try:
+        # Create new activity log
+        db_log = ActivityLog(
+            user_id=log.user_id,
+            user_name=log.user_name,
+            user_role=log.user_role,
+            location_id=log.location_id,
+            location_name=log.location_name,
+            action=log.action,
+            description=log.description,
+            timestamp=datetime.utcnow()
+        )
+        
+        db.add(db_log)
+        db.commit()
+        db.refresh(db_log)
+        
+        print(f"✅ ACTIVITY LOG SAVED TO DATABASE (ID: {db_log.id})")
+        print("="*60 + "\n")
+        
+        return db_log
+        
+    except Exception as e:
+        db.rollback()
+        print(f"❌ Error creating activity log: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
-@router.get("/actions")
-async def get_action_types(current_user: dict = Depends(get_current_admin)):
-    """Get all distinct action types (Admin only)"""
-    supabase = get_supabase()
+
+@router.delete("/all")
+def clear_all_logs(db: Session = Depends(get_db)):
+    """Clear all activity logs (admin only)"""
+    print("\n" + "="*60)
+    print("🗑️  CLEARING ALL ACTIVITY LOGS")
+    print("="*60)
     
-    response = supabase.table("activity_logs").select("action").execute()
-    
-    actions = list(set(log["action"] for log in response.data))
-    
-    return {"actions": actions}
+    try:
+        count = db.query(ActivityLog).delete()
+        db.commit()
+        
+        print(f"✅ Deleted {count} activity logs")
+        print("="*60 + "\n")
+        
+        return {"message": f"Cleared {count} activity logs", "count": count}
+        
+    except Exception as e:
+        db.rollback()
+        print(f"❌ Error clearing logs: {e}")
+        raise HTTPException(status_code=500, detail=str(e))

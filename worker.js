@@ -4,7 +4,7 @@ let currentUser = null;
 let currentLocation = null;
 
 // Initialize
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     // Check authentication
     currentUser = requireAuth(['worker']);
     if (!currentUser) return;
@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setupEventListeners();
     
     // Load dashboard data
-    updateDashboardStats();
+    await updateDashboardStats();
 });
 
 // Setup Event Listeners
@@ -41,27 +41,35 @@ function toggleSidebar() {
 }
 
 // Update Dashboard Stats
-function updateDashboardStats() {
-    const products = getProducts().filter(p => p.locationId === currentUser.locationId);
+async function updateDashboardStats() {
+    const products = await getProducts();
+    const userProducts = products.filter(p => p.location_id === currentUser.locationId);
     
     // Total products
-    document.getElementById('totalItems').textContent = products.length;
+    document.getElementById('totalItems').textContent = userProducts.length;
     
     // Total stock
-    const totalStock = products.reduce((sum, p) => sum + p.quantity, 0);
+    const totalStock = userProducts.reduce((sum, p) => sum + p.quantity, 0);
     document.getElementById('warehouseStock').textContent = totalStock.toLocaleString();
     
     // Low stock items
-    const lowStockItems = products.filter(p => p.quantity <= p.reorderLevel);
+    const lowStockItems = userProducts.filter(p => p.quantity <= (p.reorder_level || 10));
     document.getElementById('lowStockItems').textContent = lowStockItems.length;
     
     // Today's sales
-    const today = new Date().toISOString().split('T')[0];
-    const todaySales = getSales().filter(s => 
-        s.locationId === currentUser.locationId && 
-        s.date.startsWith(today)
-    ).length;
-    document.getElementById('todaySales').textContent = todaySales;
+    try {
+        const today = new Date().toISOString().split('T')[0];
+        const allSales = await SalesAPI.getAll({ location_id: currentUser.locationId });
+        const todaySales = allSales.filter(s => {
+            const saleDate = s.sale_date || s.date;
+            if (!saleDate) return false;
+            return saleDate.startsWith(today);
+        }).length;
+        document.getElementById('todaySales').textContent = todaySales;
+    } catch (error) {
+        console.error('Failed to fetch sales:', error);
+        document.getElementById('todaySales').textContent = '0';
+    }
 }
 
 // Handle Search

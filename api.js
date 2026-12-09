@@ -1,0 +1,264 @@
+// API Client for OilPro Inventory Backend
+
+// Auto-detect API URL based on environment
+const API_BASE_URL = (() => {
+    // Check if we have a custom backend URL set (for local network testing)
+    const customBackendURL = localStorage.getItem('BACKEND_URL');
+    if (customBackendURL) {
+        console.log('🔧 Using custom backend URL:', customBackendURL);
+        return customBackendURL;
+    }
+    
+    // If running on Railway or production (not localhost)
+    if (window.location.hostname !== 'localhost' && 
+        window.location.hostname !== '127.0.0.1' &&
+        !window.location.hostname.match(/^192\.168\./)) {
+        // Use same origin (Railway deployment)
+        const baseUrl = `${window.location.protocol}//${window.location.host}/api/v1`;
+        console.log('🚀 Using production backend URL:', baseUrl);
+        return baseUrl;
+    }
+    
+    // Default to localhost for local development
+    console.log('💻 Using local development backend URL');
+    return 'http://127.0.0.1:8000/api/v1';
+})();
+
+console.log('📡 API Base URL:', API_BASE_URL);
+
+// Get auth token from localStorage
+function getAuthToken() {
+    const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    return user.token || null;
+}
+
+// Generic API request handler
+async function apiRequest(endpoint, options = {}) {
+    const token = getAuthToken();
+    
+    const headers = {
+        'Content-Type': 'application/json',
+        ...options.headers
+    };
+    
+    if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+    }
+    
+    const config = {
+        ...options,
+        headers
+    };
+    
+    try {
+        const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
+        
+        if (response.status === 401) {
+            localStorage.removeItem('currentUser');
+            window.location.href = '/login.html';
+            throw new Error('Authentication required');
+        }
+        
+        const data = await response.json();
+        
+        if (!response.ok) {
+            throw new Error(data.detail || 'Request failed');
+        }
+        
+        return data;
+    } catch (error) {
+        console.error('API Error:', error.message);
+        throw error;
+    }
+}
+
+// ==================== AUTH API ====================
+
+const AuthAPI = {
+    login: async (username, password) => {
+        const result = await apiRequest('/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({
+                username: username,
+                password: password
+            })
+        });
+        return result;
+    },
+    
+    getCurrentUser: async () => {
+        return apiRequest('/auth/me', {
+            method: 'GET'
+        });
+    }
+};
+
+// ==================== PRODUCTS API ====================
+
+let productsCache = null;
+let productsCacheTime = 0;
+const CACHE_DURATION = 30000; // 30 seconds
+
+const ProductsAPI = {
+    getAll: async (filters = {}) => {
+        // Return cached products if fresh (within 30 seconds)
+        const now = Date.now();
+        if (productsCache && (now - productsCacheTime) < CACHE_DURATION && Object.keys(filters).length === 0) {
+            console.log('📦 Using cached products');
+            return productsCache;
+        }
+        
+        const params = new URLSearchParams();
+        if (filters.location_id) params.append('location_id', filters.location_id);
+        if (filters.category) params.append('category', filters.category);
+        if (filters.low_stock) params.append('low_stock', 'true');
+        
+        const queryString = params.toString();
+        const endpoint = `/products/${queryString ? '?' + queryString : ''}`;
+        
+        const products = await apiRequest(endpoint, { method: 'GET' });
+        
+        // Cache unfiltered results
+        if (Object.keys(filters).length === 0) {
+            productsCache = products;
+            productsCacheTime = now;
+        }
+        
+        return products;
+    },
+    
+    getById: async (productId) => {
+        return apiRequest(`/products/${productId}`, { method: 'GET' });
+    },
+    
+    create: async (productData) => {
+        const result = await apiRequest('/products', {
+            method: 'POST',
+            body: JSON.stringify(productData)
+        });
+        // Clear cache when product is created
+        productsCache = null;
+        return result;
+    },
+    
+    update: async (productId, productData) => {
+        const result = await apiRequest(`/products/${productId}`, {
+            method: 'PUT',
+            body: JSON.stringify(productData)
+        });
+        // Clear cache when product is updated
+        productsCache = null;
+        return result;
+    },
+    
+    delete: async (productId) => {
+        const result = await apiRequest(`/products/${productId}`, {
+            method: 'DELETE'
+        });
+        // Clear cache when product is deleted
+        productsCache = null;
+        return result;
+    },
+    
+    getLocationStats: async (locationId) => {
+        return apiRequest(`/products/location/${locationId}/stats`, {
+            method: 'GET'
+        });
+    }
+};
+
+// ==================== HELPER FUNCTIONS ====================
+
+// Sync products from backend to localStorage (for gradual migration)
+async function syncProductsFromBackend() {
+    try {
+        const products = await ProductsAPI.getAll();
+        localStorage.setItem('products', JSON.stringify(products));
+        return products;
+    } catch (error) {
+        console.error('Failed to sync products:', error);
+        // Fall back to localStorage
+        return JSON.parse(localStorage.getItem('products') || '[]');
+    }
+}
+
+// Save product to backend
+async function saveProductToBackend(productData) {
+    try {
+        if (productData.id) {
+            // Update existing product
+            const { id, ...updateData } = productData;
+            return await ProductsAPI.update(id, updateData);
+        } else {
+            // Create new product
+            return await ProductsAPI.create(productData);
+        }
+    } catch (error) {
+        console.error('Failed to save product:', error);
+        throw error;
+    }
+}
+
+// ==================== ACTIVITY LOGS API ====================
+
+const ActivityLogsAPI = {
+    getAll: async (filters = {}) => {
+        const params = new URLSearchParams();
+        if (filters.location_id) params.append('location_id', filters.location_id);
+        if (filters.action) params.append('action', filters.action);
+        if (filters.limit) params.append('limit', filters.limit);
+        
+        const queryString = params.toString();
+        const endpoint = `/activity-logs/${queryString ? '?' + queryString : ''}`;
+        
+        return await apiRequest(endpoint, { method: 'GET' });
+    },
+    
+    create: async (logData) => {
+        return await apiRequest('/activity-logs/', {
+            method: 'POST',
+            body: JSON.stringify(logData)
+        });
+    },
+    
+    clearAll: async () => {
+        return await apiRequest('/activity-logs/all/', {
+            method: 'DELETE'
+        });
+    }
+};
+
+// ==================== SALES API ====================
+
+const SalesAPI = {
+    getAll: async (filters = {}) => {
+        const params = new URLSearchParams();
+        if (filters.location_id) params.append('location_id', filters.location_id);
+        if (filters.start_date) params.append('start_date', filters.start_date);
+        if (filters.end_date) params.append('end_date', filters.end_date);
+        
+        const queryString = params.toString();
+        const endpoint = `/sales/${queryString ? '?' + queryString : ''}`;
+        
+        return await apiRequest(endpoint, { method: 'GET' });
+    },
+    
+    create: async (saleData) => {
+        return await apiRequest('/sales/', {
+            method: 'POST',
+            body: JSON.stringify(saleData)
+        });
+    },
+    
+    getById: async (saleId) => {
+        return apiRequest(`/sales/${saleId}/`, { method: 'GET' });
+    }
+};
+
+// Export APIs
+window.AuthAPI = AuthAPI;
+window.ProductsAPI = ProductsAPI;
+window.ActivityLogsAPI = ActivityLogsAPI;
+window.SalesAPI = SalesAPI;
+window.syncProductsFromBackend = syncProductsFromBackend;
+window.saveProductToBackend = saveProductToBackend;

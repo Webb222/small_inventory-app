@@ -7,7 +7,7 @@ let pieChart = null;
 let categoryChart = null;
 
 // Initialize
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     // Check authentication
     currentUser = requireAuth(['admin']);
     if (!currentUser) return;
@@ -18,11 +18,22 @@ document.addEventListener('DOMContentLoaded', () => {
     // Setup event listeners
     setupEventListeners();
     
-    // Load analytics
-    loadAnalytics('today');
-    
-    // Show analytics by default
-    showView('analytics');
+    // Detect which view should be active based on the page
+    const activeView = document.querySelector('.content-area.active-view');
+    if (activeView) {
+        const viewId = activeView.id;
+        
+        if (viewId === 'analyticsView') {
+            // Load analytics with "All Time" as default
+            await loadAnalytics('all');
+        } else if (viewId === 'auditView') {
+            // Load audit trail
+            await loadAuditTrail();
+        } else if (viewId === 'locationsView') {
+            // Load locations
+            await loadLocationsView();
+        }
+    }
 });
 
 // Setup Event Listeners
@@ -49,16 +60,29 @@ function showView(viewName) {
         view.classList.remove('active-view');
     });
     
+    // Update nav items active state
+    document.querySelectorAll('.nav-item').forEach(nav => {
+        nav.classList.remove('active');
+    });
+    
     // Show selected view
     const view = document.getElementById(`${viewName}View`);
     if (view) {
         view.classList.add('active-view');
+        
+        // Add active class to corresponding nav item
+        const navItem = document.querySelector(`.nav-item[onclick*="${viewName}"]`);
+        if (navItem) {
+            navItem.classList.add('active');
+        }
         
         // Load data for specific views
         if (viewName === 'audit') {
             loadAuditTrail();
         } else if (viewName === 'locations') {
             loadLocationsView();
+        } else if (viewName === 'analytics') {
+            loadAnalytics(currentPeriod || 'today');
         }
     }
 }
@@ -77,30 +101,37 @@ function changePeriod(period) {
 }
 
 // Load Analytics
-function loadAnalytics(period) {
+async function loadAnalytics(period) {
+    console.log('📊 Loading analytics for period:', period);
     let sales = [];
     let months = 0;
     
     switch(period) {
+        case 'all':
+            sales = await getAllSales();
+            break;
         case 'today':
-            sales = getTodaySales();
+            sales = await getTodaySales();
             break;
         case '2m':
             months = 2;
-            sales = getSalesInPeriod(months);
+            sales = await getSalesInPeriod(months);
             break;
         case '6m':
             months = 6;
-            sales = getSalesInPeriod(months);
+            sales = await getSalesInPeriod(months);
             break;
         case '1y':
             months = 12;
-            sales = getSalesInPeriod(months);
+            sales = await getSalesInPeriod(months);
             break;
     }
     
+    console.log('📈 Sales loaded for analytics:', sales.length, 'records');
+    console.log('💰 Sales data:', sales);
+    
     // Update summary stats
-    updateSummaryStats(sales, period);
+    await updateSummaryStats(sales, period);
     
     // Update revenue chart
     updateRevenueChart(sales, period, months);
@@ -112,11 +143,11 @@ function loadAnalytics(period) {
     updateTopProducts(sales);
     
     // Update category chart
-    updateCategoryChart(sales);
+    await updateCategoryChart(sales);
 }
 
 // Update Summary Stats
-function updateSummaryStats(sales, period) {
+async function updateSummaryStats(sales, period) {
     const totalRevenue = getTotalRevenue(sales);
     const totalSalesCount = sales.length;
     const avgOrderValue = totalSalesCount > 0 ? totalRevenue / totalSalesCount : 0;
@@ -129,7 +160,7 @@ function updateSummaryStats(sales, period) {
     
     // Calculate growth (compare with previous period)
     if (period !== 'today') {
-        const previousSales = getSalesInPreviousPeriod(period);
+        const previousSales = await getSalesInPreviousPeriod(period);
         const previousRevenue = getTotalRevenue(previousSales);
         const revenueGrowth = previousRevenue > 0 
             ? ((totalRevenue - previousRevenue) / previousRevenue * 100).toFixed(1)
@@ -151,8 +182,9 @@ function updateSummaryStats(sales, period) {
 }
 
 // Get Sales in Previous Period
-function getSalesInPreviousPeriod(period) {
-    const allSales = getSales();
+async function getSalesInPreviousPeriod(period) {
+    const allSales = await getSales();
+    const normalizedSales = allSales.map(normalizeSale);
     let startDate = new Date();
     let endDate = new Date();
     
@@ -171,7 +203,7 @@ function getSalesInPreviousPeriod(period) {
             break;
     }
     
-    return allSales.filter(sale => {
+    return normalizedSales.filter(sale => {
         const saleDate = new Date(sale.date);
         return saleDate >= startDate && saleDate <= endDate;
     });
@@ -196,9 +228,9 @@ function updateRevenueChart(sales, period, months) {
         data = new Array(8).fill(0);
         
         sales.forEach(sale => {
-            const hour = new Date(sale.date).getHours();
+            const hour = new Date(sale.sale_date || sale.date).getHours();
             const index = Math.floor(hour / 3);
-            data[index] += sale.totalAmount;
+            data[index] += sale.totalAmount || sale.total_amount || 0;
         });
     } else {
         // Monthly data
@@ -455,13 +487,15 @@ function updateLocationComparison(locationMetrics, avgRevenue, topPerformer) {
 
 // Update Top Products
 function updateTopProducts(sales) {
+    const locations = getLocations();
     const productSales = {};
     
     sales.forEach(sale => {
         if (!productSales[sale.productName]) {
+            const location = locations.find(l => l.id === sale.locationId);
             productSales[sale.productName] = {
                 name: sale.productName,
-                locationName: sale.locationName,
+                locationName: location ? location.name : 'Unknown',
                 units: 0,
                 revenue: 0
             };
@@ -494,7 +528,7 @@ function updateTopProducts(sales) {
 }
 
 // Update Category Chart
-function updateCategoryChart(sales) {
+async function updateCategoryChart(sales) {
     const ctx = document.getElementById('categoryChart');
     if (!ctx) return;
     
@@ -503,7 +537,7 @@ function updateCategoryChart(sales) {
     }
     
     // Get products to map categories
-    const products = getProducts();
+    const products = await getProducts();
     const categorySales = {};
     
     sales.forEach(sale => {
@@ -561,8 +595,8 @@ function updateCategoryChart(sales) {
 }
 
 // Load Audit Trail
-function loadAuditTrail() {
-    const logs = getActivityLogs();
+async function loadAuditTrail() {
+    const logs = await getActivityLogsAsync();  // Use async version
     const locationFilter = document.getElementById('auditLocationFilter')?.value;
     const actionFilter = document.getElementById('auditActionFilter')?.value;
     const dateFilter = document.getElementById('auditDateFilter')?.value;
@@ -609,19 +643,35 @@ function loadAuditTrail() {
 }
 
 // Load Locations View
-function loadLocationsView() {
+async function loadLocationsView() {
+    console.log('🏢 Loading locations view...');
     const locations = getLocations();
-    const sales = getSales();
-    const products = getProducts();
+    const rawSales = await getSales();
+    const sales = rawSales.map(normalizeSale); // Normalize sales data
+    const products = await getProducts();
+    
+    console.log('📊 Locations:', locations.length);
+    console.log('💰 Sales:', sales.length);
+    console.log('📦 Products:', products.length);
+    
+    if (products.length > 0) {
+        console.log('🔍 Sample product:', products[0]);
+    }
+    if (sales.length > 0) {
+        console.log('🔍 Sample sale:', sales[0]);
+    }
     
     const grid = document.getElementById('locationsGrid');
     if (!grid) return;
     
     grid.innerHTML = locations.map(loc => {
-        const locationSales = sales.filter(s => s.locationId === loc.id);
-        const locationProducts = products.filter(p => p.locationId === loc.id);
+        // Handle both snake_case and camelCase field names
+        const locationSales = sales.filter(s => (s.locationId || s.location_id) === loc.id);
+        const locationProducts = products.filter(p => (p.locationId || p.location_id) === loc.id);
         const revenue = getTotalRevenue(locationSales);
-        const totalStock = locationProducts.reduce((sum, p) => sum + p.quantity, 0);
+        const totalStock = locationProducts.reduce((sum, p) => sum + (p.quantity || 0), 0);
+        
+        console.log(`📍 ${loc.name}: ${locationProducts.length} products, ${locationSales.length} sales, ₦${revenue}`);
         
         return `
             <div class="location-detail-card">
@@ -669,42 +719,81 @@ function exportReport() {
 }
 
 // Helper Functions
-function getTodaySales() {
-    const allSales = getSales();
+
+// Normalize sale object from API (converts snake_case to camelCase for compatibility)
+function normalizeSale(sale) {
+    return {
+        ...sale,
+        date: sale.sale_date || sale.date,
+        totalAmount: sale.total_amount || sale.totalAmount || 0,
+        productName: sale.product_name || sale.productName || '',
+        customerName: sale.customer_name || sale.customerName || 'Walk-in Customer',
+        unitPrice: sale.unit_price || sale.unitPrice || 0,
+        paymentMethod: sale.payment_method || sale.paymentMethod || 'cash',
+        locationId: sale.location_id || sale.locationId || 0,
+        soldBy: sale.sold_by || sale.soldBy || '',
+        invoiceNumber: sale.invoice_number || sale.invoiceNumber || '',
+        productId: sale.product_id || sale.productId || 0
+    };
+}
+
+async function getAllSales() {
+    const allSales = await getSales();
+    return allSales.map(normalizeSale);
+}
+
+async function getTodaySales() {
+    const allSales = await getSales();
+    const normalizedSales = allSales.map(normalizeSale);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     
-    return allSales.filter(sale => {
+    console.log('📅 Today:', today.toISOString());
+    if (normalizedSales.length > 0) {
+        console.log('📅 Sample sale date:', normalizedSales[0].date);
+    }
+    
+    const todaySales = normalizedSales.filter(sale => {
         const saleDate = new Date(sale.date);
         saleDate.setHours(0, 0, 0, 0);
         return saleDate.getTime() === today.getTime();
     });
+    
+    console.log(`📊 Found ${todaySales.length} sales from today out of ${normalizedSales.length} total`);
+    
+    return todaySales;
 }
 
-function getSalesInPeriod(months) {
-    const allSales = getSales();
+async function getSalesInPeriod(months) {
+    const allSales = await getSales();
+    const normalizedSales = allSales.map(normalizeSale);
     const startDate = new Date();
     startDate.setMonth(startDate.getMonth() - months);
     
-    return allSales.filter(sale => {
+    return normalizedSales.filter(sale => {
         const saleDate = new Date(sale.date);
         return saleDate >= startDate;
     });
 }
 
 function getTotalRevenue(sales) {
-    return sales.reduce((sum, sale) => sum + sale.totalAmount, 0);
+    return sales.reduce((sum, sale) => {
+        const amount = sale.totalAmount || sale.total_amount || 0;
+        return sum + (parseFloat(amount) || 0);
+    }, 0);
 }
 
 function getRevenueByLocation(sales) {
+    const locations = getLocations();
     const revenueMap = {};
     
     sales.forEach(sale => {
         if (!revenueMap[sale.locationId]) {
+            const location = locations.find(l => l.id === sale.locationId);
             revenueMap[sale.locationId] = {
                 revenue: 0,
                 salesCount: 0,
-                locationName: sale.locationName
+                locationName: location ? location.name : 'Unknown'
             };
         }
         revenueMap[sale.locationId].revenue += sale.totalAmount;
@@ -718,13 +807,13 @@ function getRevenueByMonth(sales, months) {
     const monthlyRevenue = {};
     
     sales.forEach(sale => {
-        const date = new Date(sale.date);
+        const date = new Date(sale.sale_date || sale.date);
         const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
         
         if (!monthlyRevenue[key]) {
             monthlyRevenue[key] = { revenue: 0, salesCount: 0 };
         }
-        monthlyRevenue[key].revenue += sale.totalAmount;
+        monthlyRevenue[key].revenue += sale.total_amount || sale.totalAmount || 0;
         monthlyRevenue[key].salesCount++;
     });
     
