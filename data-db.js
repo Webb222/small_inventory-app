@@ -7,10 +7,11 @@
 // ==================== CONSTANTS ====================
 
 const LOCATIONS = [
-    { id: 1, name: 'Otun Ekiti Store', address: 'Otun Ekiti, Ekiti State', phone: '+234 803 456 7890', manager: 'John Adebayo' },
-    { id: 2, name: 'Ikere Ekiti Branch', address: 'Ikere Ekiti, Ekiti State', phone: '+234 805 123 4567', manager: 'Sarah Ibrahim' },
-    { id: 3, name: 'Ado Ekiti Outlet', address: 'Ado Ekiti, Ekiti State', phone: '+234 807 890 1234', manager: 'Michael Okonkwo' },
-    { id: 4, name: 'Oye Ekiti Office', address: 'Oye Ekiti, Ekiti State', phone: '+234 809 345 6789', manager: 'Fatima Usman' }
+    { id: 1, name: 'Aramoko Seal Oil', address: 'Aramoko, Ekiti State', phone: '+234 803 456 7890', manager: 'Manager Name' },
+    { id: 2, name: 'Ikere Seal Oil', address: 'Ikere, Ekiti State', phone: '+234 805 123 4567', manager: 'Manager Name' },
+    { id: 3, name: 'Oye Seal Oil', address: 'Oye, Ekiti State', phone: '+234 807 890 1234', manager: 'Manager Name' },
+    { id: 4, name: 'Otun Seal Oil', address: 'Otun, Ekiti State', phone: '+234 809 345 6789', manager: 'Manager Name' },
+    { id: 5, name: 'Ido Shop (Depot)', address: 'Ido, Ekiti State', phone: '+234 802 567 8901', manager: 'Depot Manager', is_depot: true }
 ];
 
 // ==================== INITIALIZATION ====================

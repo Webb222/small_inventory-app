@@ -24,12 +24,31 @@ async def get_products(
     
     query = db.query(ProductModel)
     
-    # Workers can only see their location
+    # Workers can see their own location OR depot location (for requesting stock)
     if current_user.get("role") == "worker":
-        query = query.filter(ProductModel.location_id == current_user.get("location_id"))
-        print(f"Filter: Location ID = {current_user.get('location_id')} (worker restriction)")
+        if location_id:
+            # Allow viewing depot products (location with is_depot=true) or their own location
+            from models.location import Location as LocationModel
+            depot = db.query(LocationModel).filter(LocationModel.is_depot == True).first()
+            
+            if depot and location_id == depot.id:
+                # Requesting depot products - allow it
+                query = query.filter(ProductModel.location_id == location_id)
+                print(f"Filter: Location ID = {location_id} (depot products for request)")
+            elif location_id == current_user.get("location_id"):
+                # Their own location
+                query = query.filter(ProductModel.location_id == current_user.get("location_id"))
+                print(f"Filter: Location ID = {current_user.get('location_id')} (own location)")
+            else:
+                # Not allowed to view other locations
+                query = query.filter(ProductModel.location_id == current_user.get("location_id"))
+                print(f"Filter: Location ID = {current_user.get('location_id')} (restricted to own location)")
+        else:
+            # No location_id specified - show their own location only
+            query = query.filter(ProductModel.location_id == current_user.get("location_id"))
+            print(f"Filter: Location ID = {current_user.get('location_id')} (worker restriction)")
     elif location_id:
-        # Admins can filter by location
+        # Admins can filter by any location
         query = query.filter(ProductModel.location_id == location_id)
         print(f"Filter: Location ID = {location_id}")
     

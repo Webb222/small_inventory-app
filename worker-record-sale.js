@@ -1,5 +1,5 @@
 // Check authentication
-requireAuth(['worker']);
+requireAuth(['worker', 'depot']);
 
 const user = JSON.parse(localStorage.getItem('currentUser'));
 const userLocation = user.locationId;

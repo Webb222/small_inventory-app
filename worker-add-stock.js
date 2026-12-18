@@ -1,5 +1,5 @@
 // Check authentication
-requireAuth(['worker']);
+requireAuth(['worker', 'depot']);
 
 const user = JSON.parse(localStorage.getItem('currentUser'));
 const userLocation = user.locationId;
@@ -17,11 +17,30 @@ function loadUserInfo() {
     document.getElementById('userName').textContent = user.username;
     document.getElementById('userWarehouse').textContent = user.locationName;
     document.getElementById('topWarehouse').textContent = user.locationName;
+    
+    // Update labels based on location type
+    const isDepot = user.locationName && 
+                    (user.locationName.toLowerCase().includes('depot') || 
+                     user.locationName.toLowerCase().includes('ido shop'));
+    
+    if (isDepot) {
+        document.getElementById('quantityLabel').textContent = 'Initial Quantity (Cartons)';
+        document.getElementById('minStockLabel').textContent = 'Reorder Level (Min Stock in Cartons)';
+        document.getElementById('minStockHint').textContent = 'Alert when carton stock drops below this level';
+    } else {
+        document.getElementById('quantityLabel').textContent = 'Initial Quantity (Pieces)';
+        document.getElementById('minStockLabel').textContent = 'Reorder Level (Min Stock in Pieces)';
+        document.getElementById('minStockHint').textContent = 'Alert when piece stock drops below this level';
+    }
 }
 
 function setupEventListeners() {
     // Auto-generate SKU when category changes
     document.getElementById('productCategory').addEventListener('change', generateSKU);
+    
+    // Calculate total pieces when quantity or units per carton changes
+    document.getElementById('productQuantity').addEventListener('input', updateTotalPieces);
+    document.getElementById('unitsPerCarton').addEventListener('input', updateTotalPieces);
     
     // Image file selection
     document.getElementById('productImage').addEventListener('change', function(e) {
@@ -99,12 +118,34 @@ async function generateSKU() {
     document.getElementById('productSKU').value = sku;
 }
 
+function updateTotalPieces() {
+    const quantity = parseInt(document.getElementById('productQuantity').value) || 0;
+    const unitsPerCarton = parseInt(document.getElementById('unitsPerCarton').value) || 12;
+    const totalPieces = quantity * unitsPerCarton;
+    
+    document.getElementById('totalPieces').textContent = totalPieces.toLocaleString();
+    
+    // Update quantity hint based on user location
+    const user = JSON.parse(localStorage.getItem('currentUser'));
+    const isDepot = user.locationName && 
+                    (user.locationName.toLowerCase().includes('depot') || 
+                     user.locationName.toLowerCase().includes('ido shop'));
+    
+    const quantityHint = document.getElementById('quantityHint');
+    if (isDepot) {
+        quantityHint.textContent = `${quantity} cartons = ${totalPieces.toLocaleString()} pieces total`;
+    } else {
+        quantityHint.textContent = `${quantity} pieces`;
+    }
+}
+
 async function addProduct() {
     const productName = document.getElementById('productName').value.trim();
     let productSKU = document.getElementById('productSKU').value.trim();
     const productCategory = document.getElementById('productCategory').value;
     const productPrice = parseFloat(document.getElementById('productPrice').value);
     const productQuantity = parseInt(document.getElementById('productQuantity').value);
+    const unitsPerCarton = parseInt(document.getElementById('unitsPerCarton').value);
     const productMinStock = parseInt(document.getElementById('productMinStock').value);
     
     if (!productName || !productCategory || isNaN(productPrice) || isNaN(productQuantity)) {
@@ -134,6 +175,13 @@ async function addProduct() {
             return;
         }
 
+        // Determine unit_type based on location
+        const isDepot = user.locationName && 
+                        (user.locationName.toLowerCase().includes('depot') || 
+                         user.locationName.toLowerCase().includes('ido shop'));
+        
+        const unitType = isDepot ? 'cartons' : 'pieces';
+
         // Create new product object for API
         const newProduct = {
             name: productName,
@@ -141,6 +189,8 @@ async function addProduct() {
             category: productCategory,
             price: productPrice,
             quantity: productQuantity,
+            unit_type: unitType,  // Set based on location
+            units_per_carton: unitsPerCarton,
             reorder_level: productMinStock,
             image: selectedImageBase64 || 'https://via.placeholder.com/400x300?text=No+Image',
             location_id: userLocation
@@ -210,7 +260,7 @@ async function loadProducts() {
                 <div class="product-image" style="width: 100%; height: 140px; overflow: hidden; background: var(--bg-tertiary);">
                     <img src="${product.image}" alt="${product.name}" style="width: 100%; height: 100%; object-fit: cover; object-position: center 30%;">
                 </div>
-                <div class="product-info" style="padding: 0.65rem;">
+                <div style="padding: 0.65rem; background: var(--bg-secondary);">
                     <h4 style="margin: 0 0 0.3rem 0; font-size: 0.85rem; color: var(--text-primary); font-weight: 600; line-height: 1.2;">${product.name}</h4>
                     <p style="margin: 0 0 0.25rem 0; font-size: 0.7rem; color: var(--text-secondary);">
                         <i class="fas fa-barcode" style="font-size: 0.65rem;"></i> ${product.sku}

@@ -83,8 +83,12 @@ async function quickLogin(username, password) {
 function redirectToDashboard(role) {
     if (role === 'admin') {
         window.location.href = 'admin.html';
-    } else {
+    } else if (role === 'worker') {
         window.location.href = 'worker.html';
+    } else {
+        console.error('Unknown role:', role);
+        showNotification('Invalid user role', 'error');
+        logout();
     }
 }
 
@@ -102,17 +106,26 @@ function logout() {
 function requireAuth(allowedRoles = []) {
     const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
     
+    console.log('🔐 requireAuth called');
+    console.log('   Current user:', currentUser);
+    console.log('   Allowed roles:', allowedRoles);
+    
     if (!currentUser) {
+        console.error('❌ No user found in localStorage');
         window.location.href = 'login.html';
         return null;
     }
     
+    console.log('   User role:', currentUser.role);
+    
     if (allowedRoles.length > 0 && !allowedRoles.includes(currentUser.role)) {
+        console.error('❌ Access denied. User role:', currentUser.role, 'Allowed:', allowedRoles);
         showNotification('Access denied. Insufficient permissions.', 'error');
         setTimeout(() => logout(), 2000);
         return null;
     }
     
+    console.log('✅ Auth check passed');
     return currentUser;
 }
 

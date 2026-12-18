@@ -22,6 +22,13 @@ async def login(user_login: UserLogin, db: Session = Depends(get_db)):
             detail="Incorrect username or password"
         )
     
+    # Check if account is active
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your account has been deactivated. Please contact your administrator."
+        )
+    
     # Verify password
     if not verify_password(user_login.password, user.password_hash):
         raise HTTPException(
@@ -75,15 +82,8 @@ async def login(user_login: UserLogin, db: Session = Depends(get_db)):
     }
 
 @router.post("/register", response_model=User)
-async def register(user_create: UserCreate, current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
-    """Register a new user (Admin only)"""
-    # Only admins can create users
-    if current_user.get("role") != "admin":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not enough permissions"
-        )
-    
+async def register(user_create: UserCreate, db: Session = Depends(get_db)):
+    """Public registration endpoint - creates inactive user pending admin approval"""
     # Check if username exists
     if db.query(UserModel).filter(UserModel.username == user_create.username).first():
         raise HTTPException(
@@ -98,22 +98,42 @@ async def register(user_create: UserCreate, current_user: dict = Depends(get_cur
             detail="Email already exists"
         )
     
+    # Prevent admin role registration
+    if user_create.role == 'admin':
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Cannot register as admin"
+        )
+    
     # Hash password
     password_hash = get_password_hash(user_create.password)
     
-    # Create user
+    # Create user (inactive by default)
     new_user = UserModel(
         username=user_create.username,
         email=user_create.email,
         password_hash=password_hash,
         name=user_create.name,
-        role=user_create.role,
-        location_id=user_create.location_id
+        role='worker',  # Force worker role
+        location_id=user_create.location_id,
+        is_active=False  # Inactive until admin approves
     )
     
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
+    
+    # Log activity
+    log = ActivityLog(
+        user_id=new_user.id,
+        user_name=new_user.name,
+        user_role='worker',
+        location_id=new_user.location_id,
+        action="user_register",
+        description=f"New user registered: {new_user.name} (pending approval)"
+    )
+    db.add(log)
+    db.commit()
     
     return new_user
 

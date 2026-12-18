@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Audit Trail - OilPro Inventory</title>
+    <title>Audit Trail - Solard Heritage Seal Oil</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -13,8 +13,7 @@
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <div class="logo">
-                <i class="fas fa-oil-can"></i>
-                <span>OilPro Inventory</span>
+                <span>Solard Heritage</span>
             </div>
             <button class="sidebar-toggle" id="sidebarToggle">
                 <i class="fas fa-times"></i>
@@ -27,8 +26,12 @@
                 <span>Dashboard</span>
             </a>
             <a href="admin-products.html" class="nav-item">
-                <i class="fas fa-box"></i>
+                <i class="fas fa-boxes"></i>
                 <span>Products</span>
+            </a>
+            <a href="admin-locations.html" class="nav-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>Locations</span>
             </a>
             <a href="admin-analytics.html" class="nav-item">
                 <i class="fas fa-chart-line"></i>
@@ -38,9 +41,9 @@
                 <i class="fas fa-clipboard-list"></i>
                 <span>Audit Trail</span>
             </a>
-            <a href="admin-locations.html" class="nav-item">
-                <i class="fas fa-map-marker-alt"></i>
-                <span>Locations</span>
+            <a href="admin-accounts.html" class="nav-item">
+                <i class="fas fa-users-cog"></i>
+                <span>Account Management</span><span id="pendingAccountsBadge" class="nav-badge" style="display: none;">0</span>
             </a>
         </nav>
 
@@ -64,20 +67,25 @@
     <!-- Main Content -->
     <main class="main-content">
         <!-- Top Bar -->
-        <header class="topbar">
-            <button class="menu-toggle" id="menuToggle">
-                <i class="fas fa-bars"></i>
-            </button>
+                <header class="topbar">
+            <div class="topbar-left">
+                <button class="logo-toggle" id="menuToggle" title="Toggle Sidebar">
+                    <img src="/solard.jpeg" alt="Solard Heritage" style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover;">
+                </button>
+                <div class="brand-name">
+                    <span style="font-weight: 700; font-size: 1.1rem; color: var(--text-primary);">Solard Heritage</span>
+                    <span style="font-size: 0.75rem; color: var(--text-secondary); display: block; margin-top: -2px;">Seal Oil</span>
+                </div>
+            </div>
             
-            <div class="page-breadcrumb">
-                <i class="fas fa-chart-line"></i>
-                <span>Analytics & Reports</span>
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="globalSearch" placeholder="Search..." class="global-search">
             </div>
 
             <div class="topbar-actions">
-                <button class="btn btn-primary btn-sm" onclick="exportReport()">
-                    <i class="fas fa-download"></i>
-                    Export Report
+                <button class="icon-btn" id="themeToggle" title="Toggle Dark/Light Mode">
+                    <i class="fas fa-moon"></i>
                 </button>
             </div>
         </header>
@@ -279,5 +287,13 @@
     <script src="api.js"></script>
     <script src="data-db.js"></script>
     <script src="admin-analytics.js"></script>
-</body>
+<script src="theme-toggle.js"></script><script src="sidebar-toggle.js"></script></body>
 </html>
+
+
+
+
+
+
+
+

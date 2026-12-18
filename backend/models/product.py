@@ -11,6 +11,8 @@ class Product(Base):
     category = Column(String(100), nullable=False)
     price = Column(Numeric(10, 2), nullable=False)
     quantity = Column(Integer, nullable=False, default=0)
+    unit_type = Column(String(20), nullable=False, default='pieces')  # 'cartons' (depot) or 'pieces' (retail)
+    units_per_carton = Column(Integer, nullable=False, default=12)  # How many pieces in one carton
     reorder_level = Column(Integer, nullable=False, default=5)
     image = Column(Text, nullable=True)
     location_id = Column(Integer, ForeignKey("locations.id"), nullable=False, index=True)

@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Management - Solard Heritage Seal Oil</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <span>Solard Heritage</span>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="admin.html" class="nav-item">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="admin-products.html" class="nav-item">
+                <i class="fas fa-boxes"></i>
+                <span>Products</span>
+            </a>
+            <a href="admin-locations.html" class="nav-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>Locations</span>
+            </a>
+            <a href="admin-analytics.html" class="nav-item">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics</span>
+            </a>
+            <a href="admin-audit.html" class="nav-item">
+                <i class="fas fa-clipboard-list"></i>
+                <span>Audit Trail</span>
+            </a>
+            <a href="admin-accounts.html" class="nav-item active">
+                <i class="fas fa-users-cog"></i>
+                <span>Account Management</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div class="user-info">
+                    <div class="user-name" id="sidebarUserName">Admin User</div>
+                    <div class="user-role">Administrator</div>
+                </div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="logout()" style="margin-top: 1rem; width: 100%;">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay (for mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="logo-toggle" id="menuToggle" title="Toggle Sidebar">
+                    <img src="/solard.jpeg" alt="Solard Heritage" style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover;">
+                </button>
+                <div class="brand-name">
+                    <span style="font-weight: 700; font-size: 1.1rem; color: var(--text-primary);">Solard Heritage</span>
+                    <span style="font-size: 0.75rem; color: var(--text-secondary); display: block; margin-top: -2px;">Seal Oil</span>
+                </div>
+            </div>
+            
+            <div class="page-title" style="flex: 1; padding-left: 2rem;">
+                <h1 style="font-size: 24px; font-weight: 600; margin: 0;"><i class="fas fa-users-cog"></i> Account Management</h1>
+                <p style="font-size: 14px; color: #6b7280; margin: 4px 0 0 0;">Manage user accounts and permissions</p>
+            </div>
+
+            <div class="topbar-actions">
+                <button class="icon-btn" id="themeToggle" title="Toggle Dark/Light Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <div class="content-area" style="padding: 20px; display: block; width: 100%; min-height: 100vh; background: #f3f4f6;">
+            <!-- Action Bar -->
+            <div class="action-bar" style="margin-bottom: 25px;">
+                <div style="max-width: 500px; width: 100%;">
+                    <div class="search-box" style="
+                        position: relative;
+                        background: white;
+                        border-radius: 12px;
+                        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+                        border: 2px solid #e5e7eb;
+                        transition: all 0.3s ease;
+                    ">
+                        <i class="fas fa-search" style="
+                            position: absolute;
+                            left: 16px;
+                            top: 50%;
+                            transform: translateY(-50%);
+                            color: #9ca3af;
+                            font-size: 18px;
+                        "></i>
+                        <input 
+                            type="text" 
+                            id="searchInput" 
+                            placeholder="Search by name, username, or email..." 
+                            onkeyup="filterUsers()"
+                            onfocus="this.parentElement.style.borderColor='#10b981'; this.parentElement.style.boxShadow='0 4px 12px rgba(16,185,129,0.15)'"
+                            onblur="this.parentElement.style.borderColor='#e5e7eb'; this.parentElement.style.boxShadow='0 2px 8px rgba(0,0,0,0.08)'"
+                            style="
+                                width: 100%;
+                                padding: 14px 16px 14px 48px;
+                                border: none;
+                                border-radius: 12px;
+                                font-size: 15px;
+                                outline: none;
+                                background: transparent;
+                                color: #1f2937;
+                            "
+                        >
+                        <button 
+                            id="clearSearch"
+                            onclick="clearSearch()" 
+                            style="
+                                position: absolute;
+                                right: 12px;
+                                top: 50%;
+                                transform: translateY(-50%);
+                                background: #f3f4f6;
+                                border: none;
+                                border-radius: 8px;
+                                padding: 6px 10px;
+                                cursor: pointer;
+                                display: none;
+                                transition: all 0.2s ease;
+                                color: #6b7280;
+                                font-size: 13px;
+                            "
+                            onmouseover="this.style.background='#e5e7eb'"
+                            onmouseout="this.style.background='#f3f4f6'"
+                        >
+                            <i class="fas fa-times"></i> Clear
+                        </button>
+                    </div>
+                    <div id="searchResults" style="
+                        margin-top: 8px;
+                        font-size: 13px;
+                        color: #6b7280;
+                        display: none;
+                    ">
+                        <i class="fas fa-filter"></i> <span id="searchResultsText"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid" style="margin-bottom: 25px;">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3 id="totalUsers">0</h3>
+                        <p>Total Users</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3 id="activeUsers">0</h3>
+                        <p>Active Users</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3 id="inactiveUsers">0</h3>
+                        <p>Pending Approval</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3 id="adminUsers">0</h3>
+                        <p>Administrators</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pending Accounts Section -->
+            <div class="card" id="pendingAccountsCard" style="display: none; margin-bottom: 20px;">
+                <div class="card-header" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white;">
+                    <h2>
+                        <i class="fas fa-clock"></i> 
+                        Pending Accounts 
+                        <span id="pendingCount" class="badge" style="background: rgba(255,255,255,0.3); color: white; padding: 4px 12px; border-radius: 20px; margin-left: 10px;">0</span>
+                    </h2>
+                    <p style="margin: 5px 0 0 0; opacity: 0.9; font-size: 14px;">New account registrations awaiting approval</p>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Location</th>
+                                <th>Registered</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pendingUsersTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center">No pending accounts</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Active Users Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-users"></i> All User Accounts</h2>
+                    <p style="margin: 5px 0 0 0; opacity: 0.7; font-size: 14px;">Manage active and inactive user accounts</p>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <tr>
+                                <td colspan="9" class="text-center">
+                                    <i class="fas fa-spinner fa-spin"></i> Loading users...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="data-db.js"></script>
+    <script src="auth.js"></script>
+    <script src="theme-toggle.js"></script>
+    <script>
+        // Check authentication
+        const currentUser = requireAuth(['admin']);
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        }
+
+        // Display user name in sidebar
+        if (currentUser && currentUser.name) {
+            document.getElementById('sidebarUserName').textContent = currentUser.name;
+        }
+
+        // Sidebar toggle
+        document.getElementById('menuToggle')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('active');
+        });
+
+        document.getElementById('sidebarToggle')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.remove('active');
+        });
+
+        let users = [];
+        let locations = [];
+        let editingUserId = null;
+
+        // Load locations
+        async function loadLocations() {
+            try {
+                locations = getLocations();
+                // No location input field needed since we removed the add user modal
+                console.log('✅ Loaded', locations.length, 'locations');
+            } catch (error) {
+                console.error('Error loading locations:', error);
+            }
+        }
+
+        // Load users
+        async function loadUsers() {
+            try {
+                const response = await window.apiRequest('/users/', { method: 'GET' });
+                users = response;
+                
+                // Split users into pending and active/inactive
+                const pendingUsers = users.filter(u => !u.is_active && u.role === 'worker');
+                const activeUsers = users.filter(u => u.is_active || u.role === 'admin');
+                
+                displayPendingUsers(pendingUsers);
+                displayUsers(activeUsers);
+                updateStats();
+            } catch (error) {
+                console.error('Error loading users:', error);
+                showNotification('Failed to load users', 'error');
+                document.getElementById('usersTableBody').innerHTML = `
+                    <tr><td colspan="9" class="text-center" style="color: #ef4444;">
+                        <i class="fas fa-exclamation-triangle"></i> Failed to load users
+                    </td></tr>
+                `;
+            }
+        }
+
+        // Display pending users (need activation)
+        function displayPendingUsers(pendingUsers) {
+            const tbody = document.getElementById('pendingUsersTableBody');
+            const card = document.getElementById('pendingAccountsCard');
+            const countBadge = document.getElementById('pendingCount');
+            
+            countBadge.textContent = pendingUsers.length;
+            
+            if (pendingUsers.length === 0) {
+                card.style.display = 'none';
+                return;
+            }
+            
+            card.style.display = 'block';
+            
+            tbody.innerHTML = pendingUsers.map(user => {
+                const locationName = user.location_id 
+                    ? (locations.find(l => l.id === user.location_id)?.name || 'Unknown')
+                    : 'Not Set';
+                
+                return `
+                    <tr style="background: #fff7ed;">
+                        <td>${user.id}</td>
+                        <td><strong>${user.name}</strong></td>
+                        <td>${user.username}</td>
+                        <td>${user.email}</td>
+                        <td>${locationName}</td>
+                        <td>${formatDate(user.created_at)}</td>
+                        <td class="actions">
+                            <button class="btn btn-sm btn-success" onclick="activateUser(${user.id})" title="Activate Account">
+                                <i class="fas fa-check-circle"></i> Activate
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteUser(${user.id})" title="Delete Account">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Display users
+        function displayUsers(usersToDisplay) {
+            const tbody = document.getElementById('usersTableBody');
+            
+            if (usersToDisplay.length === 0) {
+                tbody.innerHTML = `
+                    <tr><td colspan="9" class="text-center">No users found</td></tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = usersToDisplay.map(user => {
+                const statusBadge = user.is_active 
+                    ? '<span class="badge badge-success"><i class="fas fa-check-circle"></i> Active</span>'
+                    : '<span class="badge badge-danger"><i class="fas fa-ban"></i> Inactive</span>';
+                
+                const roleBadge = user.role === 'admin'
+                    ? '<span class="badge badge-primary"><i class="fas fa-user-shield"></i> Admin</span>'
+                    : '<span class="badge badge-secondary"><i class="fas fa-user"></i> Worker</span>';
+                
+                const locationName = user.location_id 
+                    ? (locations.find(l => l.id === user.location_id)?.name || 'Unknown')
+                    : 'All Locations';
+                
+                // Different actions based on status
+                let actionButtons = '';
+                if (user.is_active) {
+                    actionButtons = `
+                        <button class="btn btn-sm btn-warning" onclick="deactivateUser(${user.id})" title="Deactivate Account">
+                            <i class="fas fa-ban"></i> Deactivate
+                        </button>
+                    `;
+                } else {
+                    actionButtons = `
+                        <button class="btn btn-sm btn-success" onclick="activateUser(${user.id})" title="Activate Account">
+                            <i class="fas fa-check-circle"></i> Activate
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteUser(${user.id})" title="Delete Account">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    `;
+                }
+                
+                return `
+                    <tr>
+                        <td>${user.id}</td>
+                        <td>${user.name}</td>
+                        <td>${user.username}</td>
+                        <td>${user.email}</td>
+                        <td>${roleBadge}</td>
+                        <td>${locationName}</td>
+                        <td>${statusBadge}</td>
+                        <td>${formatDate(user.created_at)}</td>
+                        <td class="actions">
+                            ${actionButtons}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Update stats
+        function updateStats() {
+            const pendingCount = users.filter(u => !u.is_active && u.role === 'worker').length;
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('activeUsers').textContent = users.filter(u => u.is_active).length;
+            document.getElementById('inactiveUsers').textContent = pendingCount;
+            document.getElementById('adminUsers').textContent = users.filter(u => u.role === 'admin').length;
+        }
+
+        // Filter users
+        function filterUsers() {
+            const searchInput = document.getElementById('searchInput');
+            const searchTerm = searchInput.value.toLowerCase();
+            const clearBtn = document.getElementById('clearSearch');
+            const searchResults = document.getElementById('searchResults');
+            const searchResultsText = document.getElementById('searchResultsText');
+            
+            // Show/hide clear button
+            if (searchTerm.length > 0) {
+                clearBtn.style.display = 'block';
+            } else {
+                clearBtn.style.display = 'none';
+            }
+            
+            const filtered = users.filter(user => 
+                user.name.toLowerCase().includes(searchTerm) ||
+                user.username.toLowerCase().includes(searchTerm) ||
+                user.email.toLowerCase().includes(searchTerm)
+            );
+            
+            const pendingUsers = filtered.filter(u => !u.is_active && u.role === 'worker');
+            const activeUsers = filtered.filter(u => u.is_active || u.role === 'admin');
+            
+            displayPendingUsers(pendingUsers);
+            displayUsers(activeUsers);
+            
+            // Show search results count
+            if (searchTerm.length > 0) {
+                searchResults.style.display = 'block';
+                if (filtered.length === 0) {
+                    searchResultsText.textContent = 'No users found';
+                    searchResultsText.style.color = '#ef4444';
+                } else if (filtered.length === users.length) {
+                    searchResultsText.textContent = `Showing all ${filtered.length} users`;
+                    searchResultsText.style.color = '#6b7280';
+                } else {
+                    searchResultsText.textContent = `Found ${filtered.length} of ${users.length} users`;
+                    searchResultsText.style.color = '#10b981';
+                }
+            } else {
+                searchResults.style.display = 'none';
+            }
+        }
+        
+        // Clear search
+        function clearSearch() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.value = '';
+            filterUsers();
+            searchInput.focus();
+        }
+
+        // Activate user
+        async function activateUser(userId) {
+            const user = users.find(u => u.id === userId);
+            if (!confirm(`Activate account for ${user.name}?\n\nThey will be able to log in immediately.`)) return;
+            
+            try {
+                await window.apiRequest(`/users/${userId}/activate`, {
+                    method: 'POST'
+                });
+                
+                showNotification(`${user.name}'s account has been activated!`, 'success');
+                await loadUsers();
+            } catch (error) {
+                console.error('Error activating user:', error);
+                showNotification('Failed to activate user', 'error');
+            }
+        }
+
+        // Deactivate user
+        async function deactivateUser(userId) {
+            const user = users.find(u => u.id === userId);
+            if (!confirm(`Deactivate account for ${user.name}?\n\nThey will not be able to log in until reactivated.`)) return;
+            
+            try {
+                await window.apiRequest(`/users/${userId}/deactivate`, {
+                    method: 'POST'
+                });
+                
+                showNotification(`${user.name}'s account has been deactivated`, 'success');
+                await loadUsers();
+            } catch (error) {
+                console.error('Error deactivating user:', error);
+                showNotification('Failed to deactivate user', 'error');
+            }
+        }
+
+        // Delete user
+        async function deleteUser(userId) {
+            const user = users.find(u => u.id === userId);
+            if (!confirm(`⚠️ DELETE ACCOUNT\n\nAre you sure you want to permanently delete ${user.name}'s account?\n\nThis action CANNOT be undone!`)) return;
+            
+            try {
+                await window.apiRequest(`/users/${userId}`, {
+                    method: 'DELETE'
+                });
+                
+                showNotification(`${user.name}'s account has been deleted`, 'success');
+                await loadUsers();
+            } catch (error) {
+                console.error('Error deleting user:', error);
+                showNotification(error.message || 'Failed to delete user', 'error');
+            }
+        }
+
+        // Initialize
+        loadLocations();
+        loadUsers();
+    </script>
+<script src="sidebar-toggle.js"></script></body>
+</html>
+
+
+
+
+

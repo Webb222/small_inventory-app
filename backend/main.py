@@ -10,14 +10,14 @@ from fastapi.responses import FileResponse
 from config import settings
 
 # Import routes (refactored for SQLAlchemy)
-from routes import auth, products, activity_logs, sales
+from routes import auth, products, activity_logs, sales, users, transfers
 # TODO: Refactor these routes for SQLAlchemy
 # from routes import locations
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version="1.0.0",
-    description="FastAPI backend for OilPro Inventory Management System"
+    description="FastAPI backend for Solard Heritage Seal Oil Management System"
 )
 
 # CORS middleware
@@ -29,9 +29,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Serve static files (CSS, JS, etc.) from parent directory
+# Serve static files (CSS, JS, images, etc.) from parent directory
 static_dir = os.path.join(os.path.dirname(__file__), "..")
 app.mount("/static", StaticFiles(directory=static_dir, html=True), name="static")
+
+# Also serve images directly
+@app.get("/solard.jpeg")
+def serve_logo():
+    logo_path = os.path.join(static_dir, "solard.jpeg")
+    if os.path.exists(logo_path):
+        return FileResponse(logo_path, media_type="image/jpeg")
+    return {"error": "Logo not found"}
 
 @app.get("/")
 def read_root():
@@ -41,6 +49,29 @@ def read_root():
 @app.get("/health")
 def health_check():
     return {"status": "healthy", "database": "postgresql"}
+
+@app.get("/locations")
+def get_locations():
+    """Get all locations for login page"""
+    from database import SessionLocal
+    from sqlalchemy import text
+    
+    db = SessionLocal()
+    try:
+        result = db.execute(text("SELECT id, name, address, phone, manager, is_depot FROM locations ORDER BY id"))
+        locations = []
+        for row in result:
+            locations.append({
+                "id": row[0],
+                "name": row[1],
+                "address": row[2],
+                "phone": row[3],
+                "manager": row[4],
+                "is_depot": row[5] if len(row) > 5 else False
+            })
+        return locations
+    finally:
+        db.close()
 
 # Serve HTML files
 @app.get("/{file_name}.html")
@@ -64,11 +95,27 @@ def serve_js(file_name: str):
         return FileResponse(file_path)
     return {"error": "File not found"}
 
+# Serve image files
+@app.get("/{file_name}.{extension}")
+def serve_images(file_name: str, extension: str):
+    if extension in ['jpg', 'jpeg', 'png', 'gif', 'svg', 'ico', 'webp']:
+        file_path = os.path.join(static_dir, f"{file_name}.{extension}")
+        if os.path.exists(file_path):
+            return FileResponse(file_path)
+    return {"error": "File not found"}
+def serve_js(file_name: str):
+    file_path = os.path.join(static_dir, f"{file_name}.js")
+    if os.path.exists(file_path):
+        return FileResponse(file_path)
+    return {"error": "File not found"}
+
 # Include routers
 app.include_router(auth.router, prefix=f"{settings.API_V1_STR}/auth", tags=["Authentication"])
 app.include_router(products.router, prefix=f"{settings.API_V1_STR}/products", tags=["Products"])
 app.include_router(activity_logs.router, prefix=f"{settings.API_V1_STR}/activity-logs", tags=["Activity Logs"])
 app.include_router(sales.router, prefix=f"{settings.API_V1_STR}/sales", tags=["Sales"])
+app.include_router(users.router, prefix=f"{settings.API_V1_STR}/users", tags=["Users"])
+app.include_router(transfers.router, prefix=f"{settings.API_V1_STR}/transfers", tags=["Stock Transfers"])
 # TODO: Include these after refactoring
 # app.include_router(locations.router, prefix=f"{settings.API_V1_STR}/locations", tags=["Locations"])
 

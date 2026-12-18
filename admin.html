@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - OilPro Inventory</title>
+    <title>Admin Dashboard - Solard Heritage Seal Oil</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -12,8 +12,7 @@
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <div class="logo">
-                <i class="fas fa-oil-can"></i>
-                <span>OilPro Inventory</span>
+                <span>Solard Heritage</span>
             </div>
             <button class="sidebar-toggle" id="sidebarToggle">
                 <i class="fas fa-times"></i>
@@ -26,8 +25,12 @@
                 <span>Dashboard</span>
             </a>
             <a href="admin-products.html" class="nav-item">
-                <i class="fas fa-box"></i>
+                <i class="fas fa-boxes"></i>
                 <span>Products</span>
+            </a>
+            <a href="admin-locations.html" class="nav-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>Locations</span>
             </a>
             <a href="admin-analytics.html" class="nav-item">
                 <i class="fas fa-chart-line"></i>
@@ -37,9 +40,10 @@
                 <i class="fas fa-clipboard-list"></i>
                 <span>Audit Trail</span>
             </a>
-            <a href="admin-locations.html" class="nav-item">
-                <i class="fas fa-map-marker-alt"></i>
-                <span>Locations</span>
+            <a href="admin-accounts.html" class="nav-item">
+                <i class="fas fa-users-cog"></i>
+                <span>Account Management</span>
+                <span id="pendingAccountsBadge" class="nav-badge" style="display: none;">0</span>
             </a>
         </nav>
 
@@ -60,13 +64,22 @@
         </div>
     </aside>
 
+    <!-- Sidebar Overlay (for mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
     <!-- Main Content -->
     <main class="main-content">
         <!-- Top Bar -->
         <header class="topbar">
-            <button class="menu-toggle" id="menuToggle">
-                <i class="fas fa-bars"></i>
-            </button>
+            <div class="topbar-left">
+                <button class="logo-toggle" id="menuToggle" title="Toggle Sidebar">
+                    <img src="/solard.jpeg" alt="Solard Heritage" style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover;">
+                </button>
+                <div class="brand-name">
+                    <span style="font-weight: 700; font-size: 1.1rem; color: var(--text-primary);">Solard Heritage</span>
+                    <span style="font-size: 0.75rem; color: var(--text-secondary); display: block; margin-top: -2px;">Seal Oil</span>
+                </div>
+            </div>
             
             <div class="search-container">
                 <i class="fas fa-search search-icon"></i>
@@ -74,12 +87,8 @@
             </div>
 
             <div class="topbar-actions">
-                <button class="icon-btn" title="Notifications">
-                    <i class="fas fa-bell"></i>
-                    <span class="badge">3</span>
-                </button>
-                <button class="icon-btn" title="Settings">
-                    <i class="fas fa-cog"></i>
+                <button class="icon-btn" id="themeToggle" title="Toggle Dark/Light Mode">
+                    <i class="fas fa-moon"></i>
                 </button>
             </div>
         </header>
@@ -153,9 +162,9 @@
             </div>
 
             <!-- Filters and Actions -->
-            <div class="toolbar">
-                <div class="filter-group">
-                    <select class="filter-select" id="categoryFilter">
+            <div style="display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important; gap: 1rem !important; margin: 1.5rem 0 !important; flex-wrap: nowrap !important;">
+                <div style="display: flex !important; flex-direction: row !important; align-items: center !important; gap: 0.75rem !important; flex: 1 !important; flex-wrap: nowrap !important;">
+                    <select id="categoryFilter" style="min-width: 180px !important; padding: 0.6rem 1rem !important; border: 1px solid rgba(255,255,255,0.1) !important; border-radius: 6px !important; background: rgba(255,255,255,0.05) !important; color: var(--text-primary) !important; font-size: 0.875rem !important;">
                         <option value="">All Categories</option>
                         <option value="Engine Oil">Engine Oil</option>
                         <option value="Hydraulic Oil">Hydraulic Oil</option>
@@ -166,14 +175,14 @@
                         <option value="Brake Fluid">Brake Fluid</option>
                     </select>
                     
-                    <select class="filter-select" id="stockFilter">
+                    <select id="stockFilter" style="min-width: 180px !important; padding: 0.6rem 1rem !important; border: 1px solid rgba(255,255,255,0.1) !important; border-radius: 6px !important; background: rgba(255,255,255,0.05) !important; color: var(--text-primary) !important; font-size: 0.875rem !important;">
                         <option value="">All Stock Levels</option>
                         <option value="low">Low Stock</option>
                         <option value="medium">Medium Stock</option>
                         <option value="high">In Stock</option>
                     </select>
 
-                    <select class="filter-select" id="sortFilter">
+                    <select id="sortFilter" style="min-width: 160px !important; padding: 0.6rem 1rem !important; border: 1px solid rgba(255,255,255,0.1) !important; border-radius: 6px !important; background: rgba(255,255,255,0.05) !important; color: var(--text-primary) !important; font-size: 0.875rem !important;">
                         <option value="name-asc">Name (A-Z)</option>
                         <option value="name-desc">Name (Z-A)</option>
                         <option value="price-asc">Price (Low to High)</option>
@@ -183,11 +192,11 @@
                     </select>
                 </div>
 
-                <div class="view-toggle">
-                    <button class="view-btn active" data-view="grid" title="Grid View">
+                <div style="display: flex !important; gap: 0.5rem !important;">
+                    <button class="view-btn active" data-view="grid" title="Grid View" style="width: 36px !important; height: 36px !important; display: flex !important; align-items: center !important; justify-content: center !important; background: var(--primary) !important; border: none !important; border-radius: 6px !important; cursor: pointer !important; color: white !important;">
                         <i class="fas fa-th-large"></i>
                     </button>
-                    <button class="view-btn" data-view="list" title="List View">
+                    <button class="view-btn" data-view="list" title="List View" style="width: 36px !important; height: 36px !important; display: flex !important; align-items: center !important; justify-content: center !important; background: rgba(255,255,255,0.05) !important; border: 1px solid rgba(255,255,255,0.1) !important; border-radius: 6px !important; cursor: pointer !important; color: var(--text-secondary) !important;">
                         <i class="fas fa-list"></i>
                     </button>
                 </div>
@@ -488,6 +497,11 @@
     <script src="auth.js"></script>
     <script src="data-db.js"></script>
     <script src="api.js"></script>
+    <script src="theme-toggle.js"></script>
     <script src="app.js"></script>
-</body>
+<script src="sidebar-toggle.js"></script></body>
 </html>
+
+
+
+

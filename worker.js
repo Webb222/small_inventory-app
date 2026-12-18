@@ -6,7 +6,7 @@ let currentLocation = null;
 // Initialize
 document.addEventListener('DOMContentLoaded', async () => {
     // Check authentication
-    currentUser = requireAuth(['worker']);
+    currentUser = requireAuth(['worker', 'depot']);
     if (!currentUser) return;
     
     // Set user info

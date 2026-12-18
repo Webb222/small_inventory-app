@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Stock Requests - Solard Heritage Seal Oil</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <span>Solard Heritage</span>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="worker.html" class="nav-item">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="worker-products.html" class="nav-item">
+                <i class="fas fa-box"></i>
+                <span>All Products</span>
+            </a>
+            <a href="depot-manage-requests.html" class="nav-item active">
+                <i class="fas fa-tasks"></i>
+                <span>Manage Requests</span>
+                <span class="badge-notification" id="pendingBadge" style="display: none;">0</span>
+            </a>
+            <a href="worker-add-stock.html" class="nav-item">
+                <i class="fas fa-plus-circle"></i>
+                <span>Add New Product</span>
+            </a>
+            <a href="worker-record-sale.html" class="nav-item">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Record Sale</span>
+            </a>
+            <a href="worker-sales-history.html" class="nav-item">
+                <i class="fas fa-history"></i>
+                <span>Sales History</span>
+            </a>
+            <a href="depot-distribution-history.html" class="nav-item" style="display: none;">
+                <i class="fas fa-history"></i>
+                <span>Distribution History</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-info">
+                    <div class="user-name" id="userName">Worker</div>
+                    <div class="user-role" id="userWarehouse">Warehouse</div>
+                </div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="logout()" style="margin-top: 1rem; width: 100%;">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="logo-toggle" id="menuToggle" title="Toggle Sidebar">
+                    <img src="/solard.jpeg" alt="Solard Heritage" style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover;">
+                </button>
+                <div class="brand-name">
+                    <span style="font-weight: 700; font-size: 1.1rem; color: var(--text-primary);">Solard Heritage</span>
+                    <span style="font-size: 0.75rem; color: var(--text-secondary); display: block; margin-top: -2px;">Seal Oil</span>
+                </div>
+            </div>
+            
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="globalSearch" placeholder="Search requests..." class="global-search">
+            </div>
+
+            <div class="topbar-actions">
+                <button class="icon-btn" id="themeToggle" title="Toggle Dark/Light Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <div class="warehouse-badge" style="margin-left: 1rem;">
+                    <i class="fas fa-warehouse"></i>
+                    <span id="topWarehouse">Loading...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <div class="content-area">
+            <div class="content-header">
+                <div>
+                    <h1 class="page-title">Manage Stock Requests</h1>
+                    <p class="page-subtitle">Review and process stock requests from retail locations</p>
+                </div>
+            </div>
+
+            <!-- Summary Stats -->
+            <div class="stats-grid" style="margin-bottom: 2rem;">
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Pending Requests</span>
+                        <span class="stat-value" id="pendingCount">0</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-box-open"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Ready to Ship</span>
+                        <span class="stat-value" id="approvedCount">0</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Completed Today</span>
+                        <span class="stat-value" id="completedCount">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Requests Table -->
+            <div class="card">
+                <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3 class="section-title"><i class="fas fa-list"></i> Stock Requests</h3>
+                    <div class="filter-group" style="margin: 0;">
+                        <select id="statusFilter" class="filter-select">
+                            <option value="">All Statuses</option>
+                            <option value="pending" selected>Pending</option>
+                            <option value="approved">Approved</option>
+                            <option value="received">Completed</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                        <select id="locationFilter" class="filter-select">
+                            <option value="">All Locations</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Request #</th>
+                                <th>Destination</th>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Requested By</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="requestsTableBody">
+                            <tr>
+                                <td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                                    <i class="fas fa-inbox" style="font-size: 2rem; opacity: 0.3; display: block; margin-bottom: 0.5rem;"></i>
+                                    Loading requests...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Request Details Modal -->
+    <div class="modal" id="requestModal" style="display: none;">
+        <div class="modal-overlay" onclick="closeModal()"></div>
+        <div class="modal-container" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2><i class="fas fa-box"></i> Request Details</h2>
+                <button class="close-btn" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="modal-content" id="modalContent">
+                <!-- Content will be populated dynamically -->
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                    Close
+                </button>
+                <button class="btn btn-primary" id="approveBtn" onclick="approveRequest()" style="display: none;">
+                    <i class="fas fa-check"></i>
+                    Approve & Package
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="api.js"></script>
+    <script src="data-db.js"></script>
+    <script src="auth.js"></script>
+    <script src="depot-branding.js"></script>
+    <script src="theme-toggle.js"></script>
+    <script src="sidebar-toggle.js"></script>
+    <script src="pending-requests-badge.js"></script>
+    <script src="depot-manage-requests.js"></script>
+</body>
+</html>
