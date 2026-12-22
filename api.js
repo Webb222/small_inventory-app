@@ -174,6 +174,38 @@ const ProductsAPI = {
     }
 };
 
+// ==================== LOCATIONS API ====================
+
+const LocationsAPI = {
+    getAll: async () => {
+        return apiRequest('/locations', { method: 'GET' });
+    },
+    
+    getById: async (locationId) => {
+        return apiRequest(`/locations/${locationId}`, { method: 'GET' });
+    },
+    
+    create: async (locationData) => {
+        return apiRequest('/locations', {
+            method: 'POST',
+            body: JSON.stringify(locationData)
+        });
+    },
+    
+    update: async (locationId, locationData) => {
+        return apiRequest(`/locations/${locationId}`, {
+            method: 'PUT',
+            body: JSON.stringify(locationData)
+        });
+    },
+    
+    delete: async (locationId) => {
+        return apiRequest(`/locations/${locationId}`, {
+            method: 'DELETE'
+        });
+    }
+};
+
 // ==================== HELPER FUNCTIONS ====================
 
 // Sync products from backend to localStorage (for gradual migration)

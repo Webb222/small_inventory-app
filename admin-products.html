@@ -123,13 +123,9 @@
                         <option value="high">In Stock</option>
                     </select>
 
-                    <select class="filter-select" id="sortFilter" style="flex: 0 0 auto; min-width: 160px; padding: 0.6rem 1rem; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; background: rgba(255,255,255,0.05); color: var(--text-primary); font-size: 0.875rem; cursor: pointer;">
-                        <option value="name-asc">Name (A-Z)</option>
-                        <option value="name-desc">Name (Z-A)</option>
-                        <option value="price-asc">Price (Low to High)</option>
-                        <option value="price-desc">Price (High to Low)</option>
-                        <option value="quantity-asc">Quantity (Low to High)</option>
-                        <option value="quantity-desc">Quantity (High to Low)</option>
+                    <select class="filter-select" id="locationFilter" style="flex: 0 0 auto; min-width: 180px; padding: 0.6rem 1rem; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; background: rgba(255,255,255,0.05); color: var(--text-primary); font-size: 0.875rem; cursor: pointer;">
+                        <option value="">All Locations</option>
+                        <!-- Locations will be loaded dynamically -->
                     </select>
                 </div>
 
@@ -264,8 +260,10 @@
     <script src="auth.js"></script>
     <script src="data-db.js"></script>
     <script src="api.js"></script>
-    <script src="app.js"></script>
-<script src="theme-toggle.js"></script><script src="sidebar-toggle.js"></script></body>
+    <script src="theme-toggle.js"></script>
+    <script src="sidebar-toggle.js"></script>
+    <script src="admin-products.js"></script>
+</body>
 </html>
 
 
