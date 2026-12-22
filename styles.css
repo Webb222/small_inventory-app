@@ -8599,3 +8599,202 @@ div[style*="display: flex"][style*="gap: 0.5rem"] {
         min-width: 150px !important;
     }
 }
+
+
+/* ==================== ADMIN DASHBOARD LOCATION CARDS ==================== */
+
+.location-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.3s;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.location-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--primary);
+}
+
+.location-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.location-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+
+.location-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.location-name {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 0.25rem 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.depot-badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    background: var(--accent);
+    color: white;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.location-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+}
+
+.location-stat {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: var(--bg-tertiary);
+    border-radius: 8px;
+}
+
+.location-stat.alert {
+    background: rgba(239, 68, 68, 0.1);
+}
+
+.stat-icon-small {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+.stat-icon-small.blue {
+    background: var(--blue);
+}
+
+.stat-icon-small.orange {
+    background: var(--orange);
+}
+
+.stat-icon-small.green {
+    background: var(--green);
+}
+
+.stat-icon-small.red {
+    background: var(--red);
+}
+
+.stat-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.stat-label-small {
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 500;
+}
+
+.stat-value-large {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.location-card-footer {
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border-light);
+}
+
+.btn-view-products {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1rem;
+    background: var(--primary);
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    border: none;
+    cursor: pointer;
+    width: 100%;
+}
+
+.btn-view-products:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+/* Mobile responsive for location cards */
+@media (max-width: 768px) {
+    .location-card {
+        padding: 1.25rem;
+    }
+    
+    .location-stats {
+        grid-template-columns: 1fr;
+    }
+    
+    .stat-value-large {
+        font-size: 1.2rem;
+    }
+    
+    .location-name {
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .location-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 1.1rem;
+    }
+    
+    .stat-icon-small {
+        width: 32px;
+        height: 32px;
+        font-size: 0.85rem;
+    }
+    
+    .stat-value-large {
+        font-size: 1.1rem;
+    }
+}

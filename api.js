@@ -178,7 +178,21 @@ const ProductsAPI = {
 
 const LocationsAPI = {
     getAll: async () => {
-        return apiRequest('/locations', { method: 'GET' });
+        // Note: /locations endpoint is NOT under /api/v1, so we need to call it directly
+        const token = getAuthToken();
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+        
+        const response = await fetch(`${API_BASE_URL.replace('/api/v1', '')}/locations`, { 
+            method: 'GET',
+            headers 
+        });
+        
+        if (!response.ok) {
+            throw new Error('Failed to fetch locations');
+        }
+        
+        return response.json();
     },
     
     getById: async (locationId) => {

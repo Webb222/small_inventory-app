@@ -161,50 +161,14 @@
                 </div>
             </div>
 
-            <!-- Filters and Actions -->
-            <div style="display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important; gap: 1rem !important; margin: 1.5rem 0 !important; flex-wrap: nowrap !important;">
-                <div style="display: flex !important; flex-direction: row !important; align-items: center !important; gap: 0.75rem !important; flex: 1 !important; flex-wrap: nowrap !important;">
-                    <select id="categoryFilter" style="min-width: 180px !important; padding: 0.6rem 1rem !important; border: 1px solid rgba(255,255,255,0.1) !important; border-radius: 6px !important; background: rgba(255,255,255,0.05) !important; color: var(--text-primary) !important; font-size: 0.875rem !important;">
-                        <option value="">All Categories</option>
-                        <option value="Engine Oil">Engine Oil</option>
-                        <option value="Hydraulic Oil">Hydraulic Oil</option>
-                        <option value="Lubricants">Lubricants</option>
-                        <option value="Le-Extra Oil">Le-Extra Oil</option>
-                        <option value="Total Oil">Total Oil</option>
-                        <option value="Gear Oil">Gear Oil</option>
-                        <option value="Brake Fluid">Brake Fluid</option>
-                    </select>
-                    
-                    <select id="stockFilter" style="min-width: 180px !important; padding: 0.6rem 1rem !important; border: 1px solid rgba(255,255,255,0.1) !important; border-radius: 6px !important; background: rgba(255,255,255,0.05) !important; color: var(--text-primary) !important; font-size: 0.875rem !important;">
-                        <option value="">All Stock Levels</option>
-                        <option value="low">Low Stock</option>
-                        <option value="medium">Medium Stock</option>
-                        <option value="high">In Stock</option>
-                    </select>
-
-                    <select id="sortFilter" style="min-width: 160px !important; padding: 0.6rem 1rem !important; border: 1px solid rgba(255,255,255,0.1) !important; border-radius: 6px !important; background: rgba(255,255,255,0.05) !important; color: var(--text-primary) !important; font-size: 0.875rem !important;">
-                        <option value="name-asc">Name (A-Z)</option>
-                        <option value="name-desc">Name (Z-A)</option>
-                        <option value="price-asc">Price (Low to High)</option>
-                        <option value="price-desc">Price (High to Low)</option>
-                        <option value="quantity-asc">Quantity (Low to High)</option>
-                        <option value="quantity-desc">Quantity (High to Low)</option>
-                    </select>
+            <!-- Location Cards Section -->
+            <div style="margin-top: 2rem;">
+                <h2 class="section-title" style="margin-bottom: 1.5rem; font-size: 1.1rem; font-weight: 600; color: var(--text-primary);">
+                    <i class="fas fa-map-marker-alt"></i> Products by Location
+                </h2>
+                <div class="locations-grid" id="locationCardsContainer">
+                    <!-- Location cards will be inserted here -->
                 </div>
-
-                <div style="display: flex !important; gap: 0.5rem !important;">
-                    <button class="view-btn active" data-view="grid" title="Grid View" style="width: 36px !important; height: 36px !important; display: flex !important; align-items: center !important; justify-content: center !important; background: var(--primary) !important; border: none !important; border-radius: 6px !important; cursor: pointer !important; color: white !important;">
-                        <i class="fas fa-th-large"></i>
-                    </button>
-                    <button class="view-btn" data-view="list" title="List View" style="width: 36px !important; height: 36px !important; display: flex !important; align-items: center !important; justify-content: center !important; background: rgba(255,255,255,0.05) !important; border: 1px solid rgba(255,255,255,0.1) !important; border-radius: 6px !important; cursor: pointer !important; color: var(--text-secondary) !important;">
-                        <i class="fas fa-list"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Products Grid -->
-            <div class="products-container grid-view" id="productsContainer">
-                <!-- Products will be inserted here dynamically -->
             </div>
         </div>
 
@@ -324,8 +288,9 @@
     <script src="data-db.js"></script>
     <script src="api.js"></script>
     <script src="theme-toggle.js"></script>
-    <script src="app.js"></script>
-<script src="sidebar-toggle.js"></script></body>
+    <script src="sidebar-toggle.js"></script>
+    <script src="admin-dashboard.js"></script>
+</body>
 </html>
 
 

@@ -24,6 +24,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     
     // Load locations and products
     await loadLocations();
+    
+    // Check if there's a location parameter in URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const locationParam = urlParams.get('location');
+    
+    if (locationParam) {
+        // Pre-select the location in the filter
+        const locationFilter = document.getElementById('locationFilter');
+        if (locationFilter) {
+            locationFilter.value = locationParam;
+        }
+    }
+    
     await loadProducts();
     
     // Setup event listeners
