@@ -40,20 +40,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 // Setup Event Listeners
 function setupEventListeners() {
-    document.getElementById('menuToggle')?.addEventListener('click', toggleSidebar);
-    document.getElementById('sidebarToggle')?.addEventListener('click', toggleSidebar);
+    // Note: Sidebar toggle is handled by sidebar-toggle.js
     document.getElementById('statusFilter')?.addEventListener('change', loadRequests);
     document.getElementById('locationFilter')?.addEventListener('change', loadRequests);
-}
-
-function toggleSidebar() {
-    document.querySelector('.sidebar')?.classList.toggle('active');
 }
 
 // Load Location Filter
 async function loadLocationFilter() {
     try {
-        const response = await fetch('http://127.0.0.1:8000/locations');
+        const response = await fetch(`${window.location.origin}/locations`);
         if (!response.ok) throw new Error('Failed to load locations');
         
         const locations = await response.json();
@@ -86,7 +81,7 @@ async function loadRequests() {
             return;
         }
         
-        let url = `http://127.0.0.1:8000/api/v1/transfers?location_id=${userLocationId}`;
+        let url = `${API_BASE_URL}/transfers?location_id=${userLocationId}`;
         if (status) url += `&status=${status}`;
         
         const response = await fetch(url, {
@@ -319,7 +314,7 @@ async function approveRequest() {
 // Process Approval
 async function processApproval(requestId, buttonElement) {
     try {
-        const response = await fetch(`http://127.0.0.1:8000/api/v1/transfers/${requestId}/approve`, {
+        const response = await fetch(`${API_BASE_URL}/transfers/${requestId}/approve`, {
             method: 'POST',
             headers: {
                 'Authorization': `Bearer ${currentUser.token}`

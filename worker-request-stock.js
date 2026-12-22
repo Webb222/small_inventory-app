@@ -26,23 +26,18 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 // Setup Event Listeners
 function setupEventListeners() {
-    document.getElementById('menuToggle')?.addEventListener('click', toggleSidebar);
-    document.getElementById('sidebarToggle')?.addEventListener('click', toggleSidebar);
+    // Note: Sidebar toggle is handled by sidebar-toggle.js
     document.getElementById('requestForm')?.addEventListener('submit', handleRequestSubmit);
     document.getElementById('statusFilter')?.addEventListener('change', loadMyRequests);
     document.getElementById('productSelect')?.addEventListener('change', updateConversionInfo);
     document.getElementById('requestQuantity')?.addEventListener('input', updateConversionInfo);
 }
 
-function toggleSidebar() {
-    document.querySelector('.sidebar')?.classList.toggle('active');
-}
-
 // Load Depot Products
 async function loadDepotProducts() {
     try {
         console.log('🔍 Loading depot products...');
-        const response = await fetch(`http://127.0.0.1:8000/api/v1/products?location_id=${DEPOT_ID}`, {
+        const response = await fetch(`${API_BASE_URL}/products?location_id=${DEPOT_ID}`, {
             headers: {
                 'Authorization': `Bearer ${currentUser.token}`
             }
@@ -164,7 +159,7 @@ async function handleRequestSubmit(e) {
             notes: notes || `Requested ${cartonsRequested} cartons (${totalPieces} pieces total)`
         };
         
-        const response = await fetch('http://127.0.0.1:8000/api/v1/transfers', {
+        const response = await fetch(`${API_BASE_URL}/transfers`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -218,7 +213,7 @@ async function loadMyRequests() {
         }
         
         const status = document.getElementById('statusFilter').value;
-        let url = `http://127.0.0.1:8000/api/v1/transfers?location_id=${userLocationId}`;
+        let url = `${API_BASE_URL}/transfers?location_id=${userLocationId}`;
         if (status) url += `&status=${status}`;
         
         const response = await fetch(url, {
@@ -301,7 +296,7 @@ async function receiveTransfer(transferId) {
     if (!confirm('Confirm that you have received this stock?')) return;
     
     try {
-        const response = await fetch(`http://127.0.0.1:8000/api/v1/transfers/${transferId}/receive`, {
+        const response = await fetch(`${API_BASE_URL}/transfers/${transferId}/receive`, {
             method: 'POST',
             headers: {
                 'Authorization': `Bearer ${currentUser.token}`
@@ -329,7 +324,7 @@ async function cancelRequest(transferId) {
     if (!confirm('Are you sure you want to cancel this request?')) return;
     
     try {
-        const response = await fetch(`http://127.0.0.1:8000/api/v1/transfers/${transferId}/cancel`, {
+        const response = await fetch(`${API_BASE_URL}/transfers/${transferId}/cancel`, {
             method: 'POST',
             headers: {
                 'Authorization': `Bearer ${currentUser.token}`

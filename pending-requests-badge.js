@@ -13,7 +13,7 @@ async function updatePendingRequestsBadge() {
     
     try {
         const userLocationId = currentUser.locationId || currentUser.location_id;
-        const response = await fetch(`http://127.0.0.1:8000/api/v1/transfers?location_id=${userLocationId}&status=pending`, {
+        const response = await fetch(`${API_BASE_URL}/transfers?location_id=${userLocationId}&status=pending`, {
             headers: {
                 'Authorization': `Bearer ${currentUser.token}`
             }

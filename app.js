@@ -63,9 +63,7 @@ async function initializeApp() {
 
 // Setup Event Listeners
 function setupEventListeners() {
-    // Mobile menu toggle
-    document.getElementById('menuToggle')?.addEventListener('click', toggleSidebar);
-    document.getElementById('sidebarToggle')?.addEventListener('click', toggleSidebar);
+    // Note: Sidebar toggle is handled by sidebar-toggle.js
     
     // Navigation
     document.querySelectorAll('.nav-item[data-view]').forEach(item => {
@@ -105,15 +103,15 @@ function setupEventListeners() {
 
 // Show View
 function showView(viewName) {
-    // Hide all views
+    // Hide all views by removing active-view class
     document.querySelectorAll('.content-area').forEach(view => {
-        view.style.display = 'none';
+        view.classList.remove('active-view');
     });
     
-    // Show selected view
+    // Show selected view by adding active-view class
     const view = document.getElementById(`${viewName}View`);
     if (view) {
-        view.style.display = 'block';
+        view.classList.add('active-view');
         
         // Load data for specific views
         if (viewName === 'products') {
@@ -253,10 +251,7 @@ function renderLocationProducts(products) {
     });
 }
 
-// Toggle Sidebar (Mobile)
-function toggleSidebar() {
-    document.querySelector('.sidebar')?.classList.toggle('active');
-}
+// Note: Sidebar toggle is handled by sidebar-toggle.js
 
 // Search Handler
 function handleSearch(e) {
@@ -364,61 +359,90 @@ function renderProducts() {
         document.querySelector(`[data-edit="${product.id}"]`)?.addEventListener('click', () => editProduct(product.id));
         document.querySelector(`[data-delete="${product.id}"]`)?.addEventListener('click', () => deleteProduct(product.id));
     });
+    
+    // Add hover effects to cards
+    document.querySelectorAll('.product-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-4px)';
+            this.style.boxShadow = '0 8px 20px rgba(0, 0, 0, 0.12)';
+            this.style.borderColor = 'var(--primary)';
+        });
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = 'none';
+            this.style.borderColor = 'var(--border)';
+        });
+    });
+    
+    // Add hover effects to buttons
+    document.querySelectorAll('.btn-edit').forEach(btn => {
+        btn.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px)';
+            this.style.boxShadow = '0 4px 12px rgba(59, 130, 246, 0.3)';
+        });
+        btn.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = 'none';
+        });
+    });
+    
+    document.querySelectorAll('.btn-delete').forEach(btn => {
+        btn.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px)';
+            this.style.boxShadow = '0 4px 12px rgba(239, 68, 68, 0.3)';
+        });
+        btn.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = 'none';
+        });
+    });
 }
 
 // Create Product Card
 function createProductCard(product) {
     const status = getStockStatus(product.quantity, product.reorderLevel || product.minStock);
-    const totalValue = formatNaira(product.price * product.quantity);
     
     return `
-        <div class="product-card">
-            <div class="product-image-container">
+        <div class="product-card" style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; transition: all 0.3s ease; cursor: pointer;">
+            <div class="product-image" style="width: 100%; height: 110px; overflow: hidden; background: var(--bg-tertiary); position: relative;">
                 ${product.image 
-                    ? `<img src="${product.image}" alt="${product.name}" class="product-image" onerror="this.parentElement.innerHTML='<div class=\\'product-placeholder\\'>📦</div>'">`
-                    : '<div class="product-placeholder">📦</div>'
+                    ? `<img src="${product.image}" alt="${product.name}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.innerHTML='<div style=\\'width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; opacity: 0.4;\\'>📦</div>'">`
+                    : '<div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; opacity: 0.4;">📦</div>'
                 }
-                <span class="product-badge badge-${status.level}">
-                    <i class="${status.icon}"></i> ${status.text}
-                </span>
             </div>
-            
-            <div class="product-content">
-                <div class="product-header">
-                    <div class="product-category">
-                        <i class="fas fa-tag"></i>
-                        ${product.category}
-                    </div>
-                    <h3 class="product-name">${product.name}</h3>
-                    <p class="product-sku">SKU: ${product.sku}</p>
+            <div style="padding: 0.65rem; background: var(--bg-secondary);">
+                <div style="margin-bottom: 0.3rem;">
+                    <span style="display: inline-block; padding: 0.15rem 0.45rem; background: var(--primary-light); color: var(--primary); border-radius: 4px; font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px;">
+                        <i class="fas fa-tag" style="font-size: 0.55rem;"></i> ${product.category}
+                    </span>
                 </div>
-                
-                <div class="product-details">
-                    <div class="detail-item">
-                        <span class="detail-label">Price</span>
-                        <span class="detail-value">${formatNaira(product.price)}</span>
+                <h4 style="margin: 0 0 0.3rem 0; font-size: 0.85rem; color: var(--text-primary); font-weight: 700; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 2.1rem;">${product.name}</h4>
+                <p style="margin: 0 0 0.4rem 0; font-size: 0.65rem; color: var(--text-secondary); font-weight: 600; font-family: 'Courier New', monospace;">
+                    ${product.sku}
+                </p>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem; background: var(--bg-tertiary); border-radius: 6px; margin-bottom: 0.5rem;">
+                    <div>
+                        <p style="margin: 0; font-size: 0.55rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Price</p>
+                        <p style="margin: 0.1rem 0 0 0; font-size: 0.8rem; font-weight: 700; color: var(--primary);">${formatNaira(product.price)}</p>
                     </div>
-                    <div class="detail-item">
-                        <span class="detail-label">Stock</span>
-                        <span class="detail-value">${product.quantity}</span>
-                    </div>
-                    <div class="detail-item">
-                        <span class="detail-label">Min Stock</span>
-                        <span class="detail-value">${product.reorderLevel || product.minStock || 0}</span>
-                    </div>
-                    <div class="detail-item">
-                        <span class="detail-label">Total Value</span>
-                        <span class="detail-value">${totalValue}</span>
+                    <div style="text-align: right;">
+                        <p style="margin: 0; font-size: 0.55rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Stock</p>
+                        <p style="margin: 0.1rem 0 0 0; font-size: 0.8rem; font-weight: 700; color: var(--accent);">${product.quantity}</p>
                     </div>
                 </div>
-                
-                <div class="product-actions">
-                    <button class="btn btn-edit" data-edit="${product.id}">
+                <div style="margin-bottom: 0.5rem;">
+                    <span class="badge badge-${status.level}" style="display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.2rem 0.5rem; border-radius: 12px; font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px;">
+                        <i class="${status.icon}" style="font-size: 0.55rem;"></i>
+                        ${status.text}
+                    </span>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem;">
+                    <button class="btn btn-edit" data-edit="${product.id}" style="padding: 0.4rem 0.6rem; background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; border: none; border-radius: 6px; font-size: 0.65rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.3rem; transition: all 0.3s ease;">
                         <i class="fas fa-edit"></i>
                         Edit
                     </button>
-                    <button class="btn btn-delete" data-delete="${product.id}">
-                        <i class="fas fa-trash"></i>
+                    <button class="btn btn-delete" data-delete="${product.id}" style="padding: 0.4rem 0.6rem; background: linear-gradient(135deg, #ef4444, #dc2626); color: white; border: none; border-radius: 6px; font-size: 0.65rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.3rem; transition: all 0.3s ease;">
+                        <i class="fas fa-trash-alt"></i>
                         Delete
                     </button>
                 </div>

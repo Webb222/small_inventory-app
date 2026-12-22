@@ -1,30 +1,37 @@
-// API Client for OilPro Inventory Backend
+// API Client for Solard Heritage Seal Oil Backend
 
 // Auto-detect API URL based on environment
 const API_BASE_URL = (() => {
-    // Check if we have a custom backend URL set (for local network testing)
+    // Priority 1: Check localStorage override (for testing)
     const customBackendURL = localStorage.getItem('BACKEND_URL');
     if (customBackendURL) {
         console.log('🔧 Using custom backend URL:', customBackendURL);
         return customBackendURL;
     }
     
-    // If running on Railway or production (not localhost)
-    if (window.location.hostname !== 'localhost' && 
-        window.location.hostname !== '127.0.0.1' &&
-        !window.location.hostname.match(/^192\.168\./)) {
-        // Use same origin (Railway deployment)
+    // Priority 2: Check if we're on Railway/Production
+    const hostname = window.location.hostname;
+    const isProduction = hostname.includes('railway.app') || 
+                        hostname.includes('up.railway.app') ||
+                        (hostname !== 'localhost' && 
+                         hostname !== '127.0.0.1' &&
+                         !hostname.match(/^192\.168\./));
+    
+    if (isProduction) {
+        // Use same origin for Railway deployment
         const baseUrl = `${window.location.protocol}//${window.location.host}/api/v1`;
-        console.log('🚀 Using production backend URL:', baseUrl);
+        console.log('🚀 PRODUCTION MODE - Using Railway backend:', baseUrl);
         return baseUrl;
     }
     
-    // Default to localhost for local development
-    console.log('💻 Using local development backend URL');
-    return 'http://127.0.0.1:8000/api/v1';
+    // Default: Local development
+    const localUrl = 'http://127.0.0.1:8000/api/v1';
+    console.log('💻 DEVELOPMENT MODE - Using local backend:', localUrl);
+    return localUrl;
 })();
 
-console.log('📡 API Base URL:', API_BASE_URL);
+console.log('📡 Final API Base URL:', API_BASE_URL);
+console.log('🌍 Current hostname:', window.location.hostname);
 
 // Get auth token from localStorage
 function getAuthToken() {

@@ -38,19 +38,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 // Setup Event Listeners
 function setupEventListeners() {
-    // Mobile menu toggle
-    document.getElementById('menuToggle')?.addEventListener('click', toggleSidebar);
-    document.getElementById('sidebarToggle')?.addEventListener('click', toggleSidebar);
+    // Note: Sidebar toggle is handled by sidebar-toggle.js
     
     // Audit filters
     document.getElementById('auditLocationFilter')?.addEventListener('change', loadAuditTrail);
     document.getElementById('auditActionFilter')?.addEventListener('change', loadAuditTrail);
     document.getElementById('auditDateFilter')?.addEventListener('change', loadAuditTrail);
-}
-
-// Toggle Sidebar
-function toggleSidebar() {
-    document.querySelector('.sidebar')?.classList.toggle('active');
 }
 
 // Show View

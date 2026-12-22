@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile CSS Test</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        .test-result {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        .pass {
+            background: #22c55e;
+            color: white;
+        }
+        .fail {
+            background: #ef4444;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <h1>Mobile CSS Load Test</h1>
+    <p>This page tests if your mobile CSS is loading correctly.</p>
+    
+    <div id="results"></div>
+    
+    <script>
+        const tests = [
+            {
+                name: 'Main Content Padding Top',
+                selector: '.main-content',
+                property: 'padding-top',
+                expected: ['60px', '3.75rem'], // Could be either
+                atMediaQuery: '(max-width: 768px)'
+            },
+            {
+                name: 'Stats Grid Single Column',
+                selector: '.stats-grid',
+                property: 'grid-template-columns',
+                shouldContain: '1fr',
+                atMediaQuery: '(max-width: 768px)'
+            },
+            {
+                name: 'Product Card Flex Direction',
+                selector: '.product-card',
+                property: 'flex-direction',
+                expected: ['row'],
+                atMediaQuery: '(max-width: 768px)'
+            }
+        ];
+        
+        const resultsDiv = document.getElementById('results');
+        const isMobile = window.innerWidth <= 768;
+        
+        resultsDiv.innerHTML += `<div class="test-result ${isMobile ? 'pass' : 'fail'}">
+            Screen Width: ${window.innerWidth}px ${isMobile ? '✓ Mobile' : '✗ Desktop'}
+        </div>`;
+        
+        // Create test elements
+        const mainContent = document.createElement('div');
+        mainContent.className = 'main-content';
+        mainContent.style.position = 'absolute';
+        mainContent.style.left = '-9999px';
+        document.body.appendChild(mainContent);
+        
+        const statsGrid = document.createElement('div');
+        statsGrid.className = 'stats-grid';
+        statsGrid.style.position = 'absolute';
+        statsGrid.style.left = '-9999px';
+        document.body.appendChild(statsGrid);
+        
+        const productCard = document.createElement('div');
+        productCard.className = 'product-card';
+        productCard.style.position = 'absolute';
+        productCard.style.left = '-9tml9999px';
+        document.body.appendChild(productCard);
+        
+        // Run tests
+        setTimeout(() => {
+            const mainStyle = window.getComputedStyle(mainContent);
+            const statsStyle = window.getComputedStyle(statsGrid);
+            const productStyle = window.getComputedStyle(productCard);
+            
+            resultsDiv.innerHTML += `<div class="test-result ${mainStyle.paddingTop === '60px' ? 'pass' : 'fail'}">
+                Main Content padding-top: ${mainStyle.paddingTop} ${mainStyle.paddingTop === '60px' ? '✓' : '✗ Expected 60px'}
+            </div>`;
+            
+            const gridColumns = statsStyle.gridTemplateColumns;
+            const isSingleColumn = gridColumns.includes('1fr') && !gridColumns.includes('repeat');
+            resultsDiv.innerHTML += `<div class="test-result ${isSingleColumn ? 'pass' : 'fail'}">
+                Stats Grid columns: ${gridColumns} ${isSingleColumn ? '✓' : '✗ Expected 1fr'}
+            </div>`;
+            
+            resultsDiv.innerHTML += `<div class="test-result ${productStyle.flexDirection === 'row' ? 'pass' : 'fail'}">
+                Product Card flex-direction: ${productStyle.flexDirection} ${productStyle.flexDirection === 'row' ? '✓' : '✗ Expected row'}
+            </div>`;
+            
+            // Check if CSS file timestamp
+            const cssLink = document.querySelector('link[href="styles.css"]');
+            if (cssLink) {
+                resultsDiv.innerHTML += `<div class="test-result pass">
+                    CSS File Loaded: Yes ✓
+                </div>`;
+            }
+            
+            resultsDiv.innerHTML += `<hr><p><strong>If tests show ✗:</strong></p>
+            <ol>
+                <li>Press Ctrl+Shift+R to hard refresh</li>
+                <li>Or press Ctrl+Shift+Delete and clear cache</li>
+                <li>Or add "?v=${Date.now()}" to styles.css link</li>
+            </ol>`;
+        }, 100);
+    </script>
+</body>
+</html>

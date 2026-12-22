@@ -27,16 +27,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 // Setup Event Listeners
 function setupEventListeners() {
-    document.getElementById('menuToggle')?.addEventListener('click', toggleSidebar);
-    document.getElementById('sidebarToggle')?.addEventListener('click', toggleSidebar);
+    // Note: Sidebar toggle is handled by sidebar-toggle.js
     document.getElementById('requestForm')?.addEventListener('submit', handleRequestSubmit);
     document.getElementById('statusFilter')?.addEventListener('change', loadMyRequests);
     document.getElementById('productSelect')?.addEventListener('change', updateConversionInfo);
     document.getElementById('requestQuantity')?.addEventListener('input', updateConversionInfo);
-}
-
-function toggleSidebar() {
-    document.querySelector('.sidebar')?.classList.toggle('active');
 }
 
 // Load Depot Products

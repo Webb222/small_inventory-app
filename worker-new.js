@@ -27,17 +27,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 // Setup Event Listeners
 function setupEventListeners() {
-    // Mobile menu toggle
-    document.getElementById('menuToggle')?.addEventListener('click', toggleSidebar);
-    document.getElementById('sidebarToggle')?.addEventListener('click', toggleSidebar);
+    // Note: Sidebar toggle is handled by sidebar-toggle.js
     
     // Search
     document.getElementById('globalSearch')?.addEventListener('input', handleSearch);
-}
-
-// Toggle Sidebar
-function toggleSidebar() {
-    document.querySelector('.sidebar')?.classList.toggle('active');
 }
 
 // Update Dashboard Stats

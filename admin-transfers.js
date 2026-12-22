@@ -20,18 +20,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 // Setup Event Listeners
 function setupEventListeners() {
-    document.getElementById('menuToggle')?.addEventListener('click', toggleSidebar);
-    document.getElementById('sidebarToggle')?.addEventListener('click', toggleSidebar);
-}
-
-function toggleSidebar() {
-    document.querySelector('.sidebar')?.classList.toggle('active');
+    // Note: Sidebar toggle is handled by sidebar-toggle.js
 }
 
 // Load Location Filter
 async function loadLocationFilter() {
     try {
-        const response = await fetch('http://127.0.0.1:8000/locations');
+        const response = await fetch(`${window.location.origin}/locations`);
         if (!response.ok) throw new Error('Failed to load locations');
         
         const locations = await response.json();
@@ -59,7 +54,7 @@ async function loadTransfers() {
         const locationId = document.getElementById('locationFilter').value;
         const dateRange = document.getElementById('dateFilter').value;
         
-        let url = 'http://127.0.0.1:8000/api/v1/transfers';
+        let url = `${API_BASE_URL}/transfers`;
         const params = [];
         
         if (status) params.push(`status=${status}`);

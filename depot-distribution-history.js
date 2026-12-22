@@ -36,8 +36,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 // Setup Event Listeners
 function setupEventListeners() {
-    document.getElementById('menuToggle')?.addEventListener('click', toggleSidebar);
-    document.getElementById('sidebarToggle')?.addEventListener('click', toggleSidebar);
+    // Note: Sidebar toggle is handled by sidebar-toggle.js
     
     // Filter changes
     document.getElementById('locationFilter')?.addEventListener('change', loadDistributions);
@@ -49,14 +48,10 @@ function setupEventListeners() {
     document.getElementById('globalSearch')?.addEventListener('input', filterTable);
 }
 
-function toggleSidebar() {
-    document.querySelector('.sidebar')?.classList.toggle('active');
-}
-
 // Load Location Filter
 async function loadLocationFilter() {
     try {
-        const response = await fetch('http://127.0.0.1:8000/locations');
+        const response = await fetch(`${window.location.origin}/locations`);
         if (!response.ok) throw new Error('Failed to load locations');
         
         const locations = await response.json();
@@ -92,7 +87,7 @@ async function loadDistributions() {
         }
         
         // Load all transfers from depot
-        let url = `http://127.0.0.1:8000/api/v1/transfers?location_id=${userLocationId}`;
+        let url = `${API_BASE_URL}/transfers?location_id=${userLocationId}`;
         
         const response = await fetch(url, {
             headers: {
