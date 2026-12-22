@@ -123,9 +123,11 @@ function createProductCard(product) {
     return `
         <div class="product-card" data-product-id="${product.id}">
             <div class="product-image">
-                <img src="${product.image_url || '/api/placeholder/200/200'}" 
-                     alt="${product.name}"
-                     onerror="this.src='/api/placeholder/200/200'">
+                ${product.image_url ? 
+                    `<img src="${product.image_url}" alt="${product.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                     <div class="product-placeholder" style="display:none;"><i class="fas fa-oil-can"></i></div>` :
+                    `<div class="product-placeholder"><i class="fas fa-oil-can"></i></div>`
+                }
                 <span class="product-badge ${product.category.toLowerCase().replace(/\s+/g, '-')}">${product.category}</span>
             </div>
             <div class="product-info">
