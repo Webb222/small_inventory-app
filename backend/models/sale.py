@@ -7,7 +7,13 @@ class Sale(Base):
     
     id = Column(Integer, primary_key=True, index=True)
     invoice_number = Column(String(50), unique=True, nullable=False, index=True)
-    product_id = Column(Integer, ForeignKey("products.id"), nullable=False, index=True)
+    
+    # New: inventory_id references product_inventory (master_product + location)
+    inventory_id = Column(Integer, ForeignKey("product_inventory.id", ondelete='RESTRICT'), nullable=True, index=True)
+    
+    # Legacy: product_id kept for backward compatibility (nullable)
+    product_id = Column(Integer, nullable=True, index=True)
+    
     product_name = Column(String(255), nullable=False)
     customer_name = Column(String(255), nullable=False, default='Walk-in Customer')
     quantity = Column(Integer, nullable=False)

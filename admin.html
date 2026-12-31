@@ -115,9 +115,7 @@
                     <div class="stat-details">
                         <span class="stat-label">Total Products</span>
                         <span class="stat-value" id="totalProducts">0</span>
-                        <span class="stat-change positive">
-                            <i class="fas fa-arrow-up"></i> 12% from last month
-                        </span>
+                        <span class="stat-change" id="productsTrend"></span>
                     </div>
                 </div>
 
@@ -128,9 +126,7 @@
                     <div class="stat-details">
                         <span class="stat-label">Total Stock</span>
                         <span class="stat-value" id="totalStock">0</span>
-                        <span class="stat-change positive">
-                            <i class="fas fa-arrow-up"></i> 8% increase
-                        </span>
+                        <span class="stat-change" id="stockTrend"></span>
                     </div>
                 </div>
 
@@ -141,9 +137,7 @@
                     <div class="stat-details">
                         <span class="stat-label">Low Stock Alert</span>
                         <span class="stat-value alert" id="lowStockCount">0</span>
-                        <span class="stat-change negative">
-                            <i class="fas fa-arrow-down"></i> Needs attention
-                        </span>
+                        <span class="stat-change warning" id="lowStockTrend"></span>
                     </div>
                 </div>
 
@@ -154,22 +148,12 @@
                     <div class="stat-details">
                         <span class="stat-label">Total Value</span>
                         <span class="stat-value" id="totalValue">₦0</span>
-                        <span class="stat-change positive">
-                            <i class="fas fa-arrow-up"></i> 15% growth
-                        </span>
+                        <span class="stat-change" id="valueTrend"></span>
                     </div>
                 </div>
             </div>
 
-            <!-- Location Cards Section -->
-            <div style="margin-top: 2rem;">
-                <h2 class="section-title" style="margin-bottom: 1.5rem; font-size: 1.1rem; font-weight: 600; color: var(--text-primary);">
-                    <i class="fas fa-map-marker-alt"></i> Products by Location
-                </h2>
-                <div class="locations-grid" id="locationCardsContainer">
-                    <!-- Location cards will be inserted here -->
-                </div>
-            </div>
+
         </div>
 
     </main>

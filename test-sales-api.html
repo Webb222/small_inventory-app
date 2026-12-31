@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Sales API Response</title>
+</head>
+<body>
+    <h1>Sales API Response Tester</h1>
+    <button onclick="testSalesAPI()">Fetch Latest Sales</button>
+    <pre id="output" style="background: #f0f0f0; padding: 20px; margin-top: 20px;"></pre>
+
+    <script>
+        const API_BASE_URL = 'http://127.0.0.1:8000';
+        
+        async function testSalesAPI() {
+            const output = document.getElementById('output');
+            output.textContent = 'Loading...';
+            
+            try {
+                // Get token from localStorage (assuming you're logged in)
+                const token = localStorage.getItem('token');
+                
+                if (!token) {
+                    output.textContent = 'Error: No token found. Please log in first at index.html';
+                    return;
+                }
+                
+                console.log('🔑 Token:', token.substring(0, 20) + '...');
+                
+                // Fetch sales
+                const response = await fetch(`${API_BASE_URL}/sales/`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const sales = await response.json();
+                
+                console.log('📊 Sales data:', sales);
+                
+                // Display formatted JSON
+                output.textContent = JSON.stringify(sales, null, 2);
+                
+                // Check first sale for stock fields
+                if (sales && sales.length > 0) {
+                    const firstSale = sales[0];
+                    console.log('\n🔍 First Sale Analysis:');
+                    console.log('  - Has stock_before?', 'stock_before' in firstSale);
+                    console.log('  - Has stock_after?', 'stock_after' in firstSale);
+                    console.log('  - stock_before value:', firstSale.stock_before);
+                    console.log('  - stock_after value:', firstSale.stock_after);
+                    console.log('  - All keys:', Object.keys(firstSale));
+                }
+                
+            } catch (error) {
+                console.error('❌ Error:', error);
+                output.textContent = `Error: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>

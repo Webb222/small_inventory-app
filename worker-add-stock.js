@@ -5,12 +5,14 @@ const user = JSON.parse(localStorage.getItem('currentUser'));
 const userLocation = user.locationId;
 
 let selectedImageBase64 = null;
+let pendingProductData = null; // Store product data for confirmation
 
 // Initialize page
 document.addEventListener('DOMContentLoaded', function() {
     loadUserInfo();
     loadProducts();
     setupEventListeners();
+    setupSummaryModal();
 });
 
 function loadUserInfo() {
@@ -37,6 +39,11 @@ function loadUserInfo() {
 function setupEventListeners() {
     // Auto-generate SKU when category changes
     document.getElementById('productCategory').addEventListener('change', generateSKU);
+    
+    // Auto-suggest product name when fields change
+    document.getElementById('productBrand').addEventListener('change', suggestProductName);
+    document.getElementById('productCategory').addEventListener('change', suggestProductName);
+    document.getElementById('productLiters').addEventListener('input', suggestProductName);
     
     // Calculate total pieces when quantity or units per carton changes
     document.getElementById('productQuantity').addEventListener('input', updateTotalPieces);
@@ -67,7 +74,7 @@ function setupEventListeners() {
     // Form submit
     document.getElementById('addStockForm').addEventListener('submit', function(e) {
         e.preventDefault();
-        addProduct();
+        showProductSummary(); // Show summary instead of saving directly
     });
 
     // Reset button
@@ -79,6 +86,21 @@ function setupEventListeners() {
     });
 
     // Note: Logout button uses inline onclick handler in HTML
+}
+
+function suggestProductName() {
+    const brand = document.getElementById('productBrand').value;
+    const category = document.getElementById('productCategory').value;
+    const liters = document.getElementById('productLiters').value;
+    
+    // Only suggest if user hasn't manually typed something
+    const nameInput = document.getElementById('productName');
+    
+    if (brand && category && liters) {
+        const suggestion = `${brand} ${category} ${liters}L`;
+        // Update placeholder, don't force change actual value
+        nameInput.placeholder = `e.g., ${suggestion}`;
+    }
 }
 
 async function generateSKU() {
@@ -139,95 +161,6 @@ function updateTotalPieces() {
     }
 }
 
-async function addProduct() {
-    const productName = document.getElementById('productName').value.trim();
-    let productSKU = document.getElementById('productSKU').value.trim();
-    const productCategory = document.getElementById('productCategory').value;
-    const productPrice = parseFloat(document.getElementById('productPrice').value);
-    const productQuantity = parseInt(document.getElementById('productQuantity').value);
-    const unitsPerCarton = parseInt(document.getElementById('unitsPerCarton').value);
-    const productMinStock = parseInt(document.getElementById('productMinStock').value);
-    
-    if (!productName || !productCategory || isNaN(productPrice) || isNaN(productQuantity)) {
-        alert('Please fill in all required fields correctly');
-        return;
-    }
-    
-    // Get the button and disable it
-    const addButton = document.querySelector('.btn-primary');
-    const originalText = addButton.innerHTML;
-    addButton.disabled = true;
-    addButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
-    addButton.style.opacity = '0.6';
-    addButton.style.cursor = 'not-allowed';
-    
-    try {
-        // Auto-generate SKU if empty
-        if (!productSKU) {
-            await generateSKU();
-            productSKU = document.getElementById('productSKU').value.trim();
-        }
-
-        // Check if SKU already exists
-        const products = await getProducts();
-        if (products.some(p => p.sku === productSKU)) {
-            alert('A product with this SKU already exists!');
-            return;
-        }
-
-        // Determine unit_type based on location
-        const isDepot = user.locationName && 
-                        (user.locationName.toLowerCase().includes('depot') || 
-                         user.locationName.toLowerCase().includes('ido shop'));
-        
-        const unitType = isDepot ? 'cartons' : 'pieces';
-
-        // Create new product object for API
-        const newProduct = {
-            name: productName,
-            sku: productSKU,
-            category: productCategory,
-            price: productPrice,
-            quantity: productQuantity,
-            unit_type: unitType,  // Set based on location
-            units_per_carton: unitsPerCarton,
-            reorder_level: productMinStock,
-            image: selectedImageBase64 || 'https://via.placeholder.com/400x300?text=No+Image',
-            location_id: userLocation
-        };
-
-        // Save product to database via API
-        console.log('💾 Saving product to database:', newProduct);
-        const savedProduct = await window.ProductsAPI.create(newProduct);
-        console.log('✅ Product saved successfully:', savedProduct);
-
-        // Log activity
-        await addActivityLog('product_add', `Added new product: ${productName}`, {
-            sku: productSKU,
-            quantity: productQuantity,
-            price: productPrice
-        });
-
-        // Show success message
-        alert(`✅ Product added successfully!\n\nProduct: ${productName}\nSKU: ${productSKU}\nQuantity: ${productQuantity}\nPrice: ₦${productPrice.toLocaleString()}`);
-
-        // Reset form and reload
-        document.getElementById('addStockForm').reset();
-        document.getElementById('imagePreview').style.display = 'none';
-        document.getElementById('productSKU').value = '';
-        selectedImageBase64 = null;
-        await loadProducts();
-    } catch (error) {
-        console.error('❌ Failed to save product:', error);
-        alert('Failed to save product. Please try again.');
-    } finally {
-        // Re-enable button
-        addButton.disabled = false;
-        addButton.innerHTML = originalText;
-        addButton.style.opacity = '1';
-        addButton.style.cursor = 'pointer';
-    }
-}
 
 async function loadProducts() {
     const allProducts = await getProducts();
@@ -299,4 +232,188 @@ async function loadProducts() {
             this.style.boxShadow = 'none';
         });
     });
+}
+
+
+// Setup summary modal event listeners
+function setupSummaryModal() {
+    const modal = document.getElementById('productSummaryModal');
+    const closeBtn = document.getElementById('closeSummaryModal');
+    const editBtn = document.getElementById('editSummaryBtn');
+    const confirmBtn = document.getElementById('confirmSaveBtn');
+    
+    // Close modal
+    closeBtn.addEventListener('click', () => {
+        modal.style.display = 'none';
+        pendingProductData = null;
+    });
+    
+    // Edit - close modal and return to form
+    editBtn.addEventListener('click', () => {
+        modal.style.display = 'none';
+    });
+    
+    // Confirm and save
+    confirmBtn.addEventListener('click', async () => {
+        if (pendingProductData) {
+            modal.style.display = 'none';
+            await saveProduct(pendingProductData);
+        }
+    });
+    
+    // Close on overlay click
+    modal.querySelector('.modal-overlay').addEventListener('click', () => {
+        modal.style.display = 'none';
+        pendingProductData = null;
+    });
+}
+
+// Show product summary modal
+function showProductSummary() {
+    const productName = document.getElementById('productName').value.trim();
+    const productSKU = document.getElementById('productSKU').value.trim() || 'Auto-generated';
+    const oilType = document.getElementById('oilType').value;
+    const productBrand = document.getElementById('productBrand').value;
+    const productCategory = document.getElementById('productCategory').value;
+    const productLiters = parseFloat(document.getElementById('productLiters').value);
+    const productPrice = parseFloat(document.getElementById('productPrice').value);
+    const productUnitType = document.getElementById('productUnitType').value;
+    const productQuantity = parseInt(document.getElementById('productQuantity').value);
+    const unitsPerCarton = parseInt(document.getElementById('unitsPerCarton').value);
+    const productMinStock = parseInt(document.getElementById('productMinStock').value);
+    
+    // Validate all required fields
+    if (!productName || !oilType || !productBrand || !productCategory || 
+        isNaN(productLiters) || isNaN(productPrice) || isNaN(productQuantity)) {
+        alert('Please fill in all required fields correctly');
+        return;
+    }
+    
+    // Validate liters range
+    if (productLiters < 1 || productLiters > 25) {
+        alert('Volume must be between 1L and 25L');
+        return;
+    }
+    
+    // Calculate total pieces
+    const totalPieces = productQuantity * unitsPerCarton;
+    
+    // Store product data for confirmation
+    pendingProductData = {
+        name: productName,
+        sku: productSKU,
+        oil_type: oilType,
+        brand: productBrand,
+        category: productCategory,
+        liters: productLiters,
+        price: productPrice,
+        unit_type: productUnitType,
+        quantity: productQuantity,
+        units_per_carton: unitsPerCarton,
+        reorder_level: productMinStock,
+        total_pieces: totalPieces
+    };
+    
+    // Update summary modal content
+    document.getElementById('summaryProductName').textContent = productName;
+    document.getElementById('summarySKU').textContent = productSKU;
+    document.getElementById('summaryOilType').textContent = oilType;
+    document.getElementById('summaryBrand').textContent = productBrand;
+    document.getElementById('summaryCategory').textContent = productCategory;
+    document.getElementById('summaryLiters').textContent = `${productLiters}L`;
+    document.getElementById('summaryQuantity').textContent = productQuantity.toLocaleString();
+    document.getElementById('summaryTotalPieces').textContent = totalPieces.toLocaleString();
+    document.getElementById('summaryPrice').textContent = `₦${productPrice.toLocaleString('en-NG', {minimumFractionDigits: 2})}`;
+    
+    // Show modal
+    document.getElementById('productSummaryModal').style.display = 'flex';
+}
+
+// Save product (called after confirmation)
+async function saveProduct(productData) {
+    const confirmBtn = document.getElementById('confirmSaveBtn');
+    const editBtn = document.getElementById('editSummaryBtn');
+    const originalText = confirmBtn.innerHTML;
+    
+    // Disable both buttons and show loading state
+    confirmBtn.disabled = true;
+    editBtn.disabled = true;
+    confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+    confirmBtn.style.opacity = '0.7';
+    confirmBtn.style.cursor = 'not-allowed';
+    
+    try {
+        // Auto-generate SKU if needed
+        let sku = productData.sku;
+        if (sku === 'Auto-generated') {
+            await generateSKU();
+            sku = document.getElementById('productSKU').value.trim();
+        }
+
+        // Check if SKU already exists
+        const products = await getProducts();
+        if (products.some(p => p.sku === sku)) {
+            alert('A product with this SKU already exists!');
+            document.getElementById('productSummaryModal').style.display = 'none';
+            return;
+        }
+
+        // Create new product object for API
+        const newProduct = {
+            name: productData.name,
+            sku: sku,
+            oil_type: productData.oil_type,
+            brand: productData.brand,
+            category: productData.category,
+            liters: productData.liters,
+            price: productData.price,
+            unit_type: productData.unit_type,
+            quantity: productData.quantity,
+            units_per_carton: productData.units_per_carton,
+            reorder_level: productData.reorder_level,
+            image: selectedImageBase64 || 'https://via.placeholder.com/400x300?text=No+Image',
+            location_id: userLocation
+        };
+
+        // Save product to database via API
+        console.log('💾 Saving product to database:', newProduct);
+        const savedProduct = await window.ProductsAPI.create(newProduct);
+        console.log('✅ Product saved successfully:', savedProduct);
+
+        // Log activity
+        await addActivityLog('product_add', `Added new product: ${productData.name}`, {
+            sku: sku,
+            oil_type: productData.oil_type,
+            brand: productData.brand,
+            category: productData.category,
+            liters: productData.liters,
+            quantity: productData.quantity,
+            price: productData.price
+        });
+
+        // Close modal
+        document.getElementById('productSummaryModal').style.display = 'none';
+
+        // Show success message
+        alert(`✅ Product added successfully!\n\n${productData.name}\n${productData.brand} - ${productData.category}\n${productData.liters}L - ₦${productData.price.toLocaleString()}`);
+
+        // Reset form and reload
+        document.getElementById('addStockForm').reset();
+        document.getElementById('imagePreview').style.display = 'none';
+        document.getElementById('productSKU').value = '';
+        selectedImageBase64 = null;
+        pendingProductData = null;
+        await loadProducts();
+    } catch (error) {
+        console.error('❌ Failed to save product:', error);
+        alert('Failed to save product. Please try again.');
+        document.getElementById('productSummaryModal').style.display = 'none';
+    } finally {
+        // Re-enable buttons
+        confirmBtn.disabled = false;
+        editBtn.disabled = false;
+        confirmBtn.innerHTML = originalText;
+        confirmBtn.style.opacity = '1';
+        confirmBtn.style.cursor = 'pointer';
+    }
 }

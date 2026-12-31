@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Locations Overview - Solard Heritage Seal Oil</title>
+    <title>Sales Log - Solard Heritage Seal Oil</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -30,8 +30,8 @@
                 <span>Products</span>
             </a>
             <a href="admin-locations.html" class="nav-item active">
-                <i class="fas fa-map-marker-alt"></i>
-                <span>Locations</span>
+                <i class="fas fa-receipt"></i>
+                <span>Sales Log</span>
             </a>
             <a href="admin-analytics.html" class="nav-item">
                 <i class="fas fa-chart-line"></i>
@@ -268,17 +268,153 @@
             </div>
         </div>
 
-        <!-- Locations View -->
-        <div class="content-area active-view" id="locationsView">
+        <!-- Sales Log View -->
+        <div class="content-area active-view" id="salesLogView">
             <div class="content-header">
                 <div>
-                    <h1 class="page-title">Locations Overview</h1>
-                    <p class="page-subtitle">Manage and monitor all store locations</p>
+                    <h1 class="page-title">📊 Sales Log</h1>
+                    <p class="page-subtitle">View and analyze sales records across all locations</p>
+                </div>
+                <button class="btn btn-primary" id="exportSalesBtn">
+                    <i class="fas fa-download"></i>
+                    Export to Excel
+                </button>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="card" style="margin-bottom: 1.5rem;">
+                <div class="card-header" style="border-bottom: 1px solid var(--border);">
+                    <h3 class="section-title"><i class="fas fa-filter"></i> Filters</h3>
+                </div>
+                <div style="padding: 1.5rem;">
+                    <div class="form-row">
+                        <!-- Location Filter -->
+                        <div class="form-group">
+                            <label for="filterLocation">
+                                <i class="fas fa-map-marker-alt"></i>
+                                Location
+                            </label>
+                            <select id="filterLocation" style="padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary);">
+                                <option value="">All Locations</option>
+                            </select>
+                        </div>
+
+                        <!-- Date Picker -->
+                        <div class="form-group">
+                            <label for="filterDate">
+                                <i class="fas fa-calendar"></i>
+                                Select Date
+                            </label>
+                            <input type="date" id="filterDate" style="padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary);">
+                        </div>
+
+                        <!-- Quick Date Buttons -->
+                        <div class="form-group" style="flex: 2;">
+                            <label style="display: block; margin-bottom: 0.5rem;">
+                                <i class="fas fa-clock"></i>
+                                Quick Select
+                            </label>
+                            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                <button class="btn btn-secondary btn-sm" onclick="selectDate('today')">Today</button>
+                                <button class="btn btn-secondary btn-sm" onclick="selectDate('yesterday')">Yesterday</button>
+                                <button class="btn btn-secondary btn-sm" onclick="selectDate('thisWeek')">This Week</button>
+                                <button class="btn btn-secondary btn-sm" onclick="selectDate('lastWeek')">Last Week</button>
+                                <button class="btn btn-secondary btn-sm" onclick="selectDate('thisMonth')">This Month</button>
+                                <button class="btn btn-secondary btn-sm" onclick="selectDate('lastMonth')">Last Month</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                        <button class="btn btn-primary" id="applyFiltersBtn">
+                            <i class="fas fa-search"></i>
+                            Apply Filters
+                        </button>
+                        <button class="btn btn-secondary" id="resetFiltersBtn">
+                            <i class="fas fa-redo"></i>
+                            Reset
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <div class="locations-grid" id="locationsGrid">
-                <!-- Location cards will be inserted here -->
+            <!-- Summary Stats -->
+            <div class="stats-grid" style="margin-bottom: 1.5rem;">
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Total Sales</span>
+                        <span class="stat-value" id="totalSalesCount">0</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-naira-sign"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Total Revenue</span>
+                        <span class="stat-value" id="totalRevenue">₦0.00</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Items Sold</span>
+                        <span class="stat-value" id="totalItemsSold">0</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Avg Sale Value</span>
+                        <span class="stat-value" id="avgSaleValue">₦0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sales Table -->
+            <div class="card">
+                <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; border-bottom: 1px solid var(--border);">
+                    <h3 style="margin: 0; font-size: 1rem; font-weight: 600;">
+                        <i class="fas fa-list"></i> Sales Records
+                    </h3>
+                    <span id="salesCountBadge" class="badge badge-info">0 sales</span>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date & Time</th>
+                                <th>Invoice#</th>
+                                <th>Location</th>
+                                <th>Product</th>
+                                <th>Customer</th>
+                                <th>Payment</th>
+                                <th>Qty</th>
+                                <th>Unit Price</th>
+                                <th>Total</th>
+                                <th>Sold By</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salesTableBody">
+                            <tr>
+                                <td colspan="10" style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+                                    <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                                    <div>Loading sales data...</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </main>
@@ -286,8 +422,10 @@
     <script src="auth.js"></script>
     <script src="api.js"></script>
     <script src="data-db.js"></script>
-    <script src="admin-analytics.js"></script>
-<script src="theme-toggle.js"></script><script src="sidebar-toggle.js"></script></body>
+    <script src="admin-sales-log.js"></script>
+    <script src="theme-toggle.js"></script>
+    <script src="sidebar-toggle.js"></script>
+</body>
 </html>
 
 

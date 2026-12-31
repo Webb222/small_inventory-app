@@ -4,11 +4,12 @@ Sales Routes - SQLAlchemy
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import List, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 
 from database import get_db
 from models.sale import Sale
-from models.product import Product
+from models.product_inventory import ProductInventory
+from models.master_product import MasterProduct
 from schemas.sale import SaleCreate, SaleResponse
 from auth import get_current_user
 
@@ -20,32 +21,34 @@ async def create_sale(
     current_user: dict = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Create a new sale and update product quantity"""
+    """Create a new sale and update product inventory quantity"""
     try:
         # Use with_for_update() to lock the row during transaction (prevents race conditions)
-        product = db.query(Product).filter(Product.id == sale.product_id).with_for_update().first()
+        inventory = db.query(ProductInventory).filter(
+            ProductInventory.id == sale.inventory_id
+        ).with_for_update().first()
         
-        if not product:
-            raise HTTPException(status_code=404, detail="Product not found")
+        if not inventory:
+            raise HTTPException(status_code=404, detail="Product inventory not found")
         
-        if product.quantity < sale.quantity:
+        if inventory.quantity < sale.quantity:
             raise HTTPException(
                 status_code=400, 
-                detail=f"Insufficient stock. Only {product.quantity} units available"
+                detail=f"Insufficient stock. Only {inventory.quantity} units available"
             )
         
         # Capture stock before sale
-        stock_before = product.quantity
+        stock_before = inventory.quantity
         
-        # Update product quantity
-        product.quantity -= sale.quantity
+        # Update inventory quantity
+        inventory.quantity -= sale.quantity
         
         # Capture stock after sale
-        stock_after = product.quantity
+        stock_after = inventory.quantity
         
         db_sale = Sale(
             invoice_number=sale.invoice_number,
-            product_id=sale.product_id,
+            inventory_id=sale.inventory_id,
             product_name=sale.product_name,
             customer_name=sale.customer_name,
             quantity=sale.quantity,
@@ -57,7 +60,7 @@ async def create_sale(
             stock_before=stock_before,
             stock_after=stock_after,
             notes=sale.notes,
-            sale_date=datetime.utcnow()
+            sale_date=datetime.now(timezone.utc)
         )
         
         db.add(db_sale)
@@ -65,6 +68,14 @@ async def create_sale(
         
         # Commit both operations together
         db.commit()
+        
+        # Refresh to ensure all fields are loaded
+        db.refresh(db_sale)
+        
+        print(f"✅ Sale created successfully!")
+        print(f"   Invoice: {db_sale.invoice_number}")
+        print(f"   Stock Before: {db_sale.stock_before}")
+        print(f"   Stock After: {db_sale.stock_after}")
         
         return db_sale
         
@@ -106,7 +117,15 @@ def get_sales(
     
     sales = query.order_by(Sale.sale_date.desc()).all()
     
-    print(f"✅ Returning {len(sales)} sales from PostgreSQL\n")
+    print(f"✅ Returning {len(sales)} sales from PostgreSQL")
+    
+    # Debug: Check if stock values are present
+    if sales:
+        first_sale = sales[0]
+        print(f"🔍 First sale stock_before: {first_sale.stock_before}")
+        print(f"🔍 First sale stock_after: {first_sale.stock_after}")
+    print()
+    
     return sales
 
 

@@ -8817,3 +8817,236 @@ div[style*="display: flex"][style*="gap: 0.5rem"] {
     height: 200px;
     object-fit: cover;
 }
+
+
+/* ==================== PRODUCT CARD TEXT VISIBILITY FIX ==================== */
+
+.product-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: all 0.3s;
+    display: flex;
+    flex-direction: column;
+}
+
+.product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
+
+.product-card .product-image {
+    position: relative;
+    width: 100%;
+    height: 160px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.product-card .product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.product-card .product-badge {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    padding: 0.25rem 0.75rem;
+    background: var(--primary);
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 600;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.product-card .product-info {
+    background: var(--bg-secondary);
+    padding: 1rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.product-card .product-header {
+    margin-bottom: 0.75rem;
+}
+
+.product-card .product-name {
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 0.25rem;
+    line-height: 1.3;
+}
+
+.product-card .product-sku {
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.product-card .product-location {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.product-card .product-location i {
+    color: var(--primary);
+    font-size: 0.75rem;
+}
+
+.product-card .product-location span {
+    color: var(--text-primary);
+    font-weight: 500;
+    font-size: 0.85rem;
+}
+
+.product-card .product-details {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.product-card .detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.product-card .detail-label {
+    font-size: 0.65rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+}
+
+.product-card .detail-value {
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+.product-card .product-actions {
+    margin-top: auto;
+}
+
+/* Mobile - adjust image and layout */
+@media (max-width: 768px) {
+    .product-card .product-image {
+        height: 180px;
+    }
+    
+    .product-card .product-details {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+    
+    .product-card .detail-item {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem;
+        background: var(--bg-tertiary);
+        border-radius: 6px;
+    }
+}
+
+@media (max-width: 480px) {
+    .product-card .product-image {
+        height: 150px;
+    }
+    
+    .product-card .detail-label {
+        font-size: 0.7rem;
+    }
+    
+    .product-card .detail-value {
+        font-size: 0.85rem;
+    }
+}
+
+
+/* ==================== DROPDOWN SELECT STYLING FIX ==================== */
+
+.filter-select,
+#categoryFilter,
+#stockFilter,
+#locationFilter,
+select.filter-select {
+    background: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border) !important;
+    padding: 0.6rem 1rem !important;
+    border-radius: 6px !important;
+    font-size: 0.875rem !important;
+    cursor: pointer !important;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 9L1 4h10z'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 0.75rem center !important;
+    padding-right: 2.5rem !important;
+}
+
+.filter-select:hover,
+#categoryFilter:hover,
+#stockFilter:hover,
+#locationFilter:hover {
+    border-color: var(--primary) !important;
+}
+
+.filter-select:focus,
+#categoryFilter:focus,
+#stockFilter:focus,
+#locationFilter:focus {
+    outline: none !important;
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.1) !important;
+}
+
+/* Dropdown options */
+.filter-select option,
+#categoryFilter option,
+#stockFilter option,
+#locationFilter option,
+select.filter-select option {
+    background: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+    padding: 0.5rem !important;
+    font-size: 0.875rem !important;
+}
+
+/* For webkit browsers (Chrome, Edge, Safari) */
+.filter-select option:hover,
+#categoryFilter option:hover,
+#stockFilter option:hover,
+#locationFilter option:hover {
+    background: var(--primary-light) !important;
+}
+
+/* Dark mode specific adjustments */
+body.dark-mode .filter-select,
+body.dark-mode #categoryFilter,
+body.dark-mode #stockFilter,
+body.dark-mode #locationFilter {
+    background: var(--bg-tertiary) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+body.dark-mode .filter-select option,
+body.dark-mode #categoryFilter option,
+body.dark-mode #stockFilter option,
+body.dark-mode #locationFilter option {
+    background: var(--bg-tertiary) !important;
+    color: var(--text-primary) !important;
+}

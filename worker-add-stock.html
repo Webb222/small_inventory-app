@@ -122,7 +122,68 @@
                                     <i class="fas fa-box"></i>
                                     Product Name *
                                 </label>
-                                <input type="text" id="productName" placeholder="e.g., Castrol Engine Oil 10W-40" required>
+                                <input type="text" id="productName" list="productNameOptions" placeholder="e.g., Total Quartz 7000 10W-40" required>
+                                <datalist id="productNameOptions">
+                                    <!-- Otun Location Products -->
+                                    <option value="Mobil Super">
+                                    <option value="Climax">
+                                    <option value="Trust">
+                                    <option value="Segmax">
+                                    <option value="Polar Supreme">
+                                    <option value="Total Classic">
+                                    <option value="Bovas Supreme">
+                                    <option value="Mobil Special">
+                                    <option value="Total Hi-Perf">
+                                    <option value="Ammasco Utal">
+                                    <option value="Total Quartz">
+                                    <option value="Trust Gear">
+                                    <option value="Ammasco Engine">
+                                    <option value="Bovas Titan">
+                                    <option value="Simba Supreme">
+                                    <option value="Honda">
+                                    <option value="Rain Oil">
+                                    <option value="Lubcon Super Premier">
+                                    <option value="Gear Oil">
+                                    <option value="Super Oil">
+                                    <option value="Golden Super">
+                                    <option value="Mobil Super (2000)">
+                                    <option value="Total ATF">
+                                    <option value="TWS">
+                                    <option value="Mobil Super (3000)">
+                                    <option value="Trust Oil">
+                                    <option value="Ammasco Rondo">
+                                    <option value="Power Flow">
+                                    <option value="Lubcon Super">
+                                    <option value="Engine Spec">
+                                    <option value="Golden Super (Diesel)">
+                                    <option value="Allied Big">
+                                    <option value="Allied Small">
+                                    <option value="Abro Fluid">
+                                    <option value="Allied Treatment">
+                                    <option value="Polygrease Small">
+                                    <option value="Martex">
+                                    <option value="Oando Oil">
+                                    <option value="Oando ATF">
+                                    <option value="Holt Fluid">
+                                    <option value="ATF Can">
+                                    <option value="Holt Coolant">
+                                    <option value="Fuel Injector">
+                                    <!-- Depot Products -->
+                                    <option value="Ammasco Urdal">
+                                    <option value="Mobil Super 1000">
+                                    <option value="Trust HD 40">
+                                    <option value="Polaris Supreme">
+                                    <option value="Alanawa">
+                                    <option value="Lubcon">
+                                    <option value="M/S">
+                                    <!-- Aramoko Products -->
+                                    <option value="Mobil Supreme">
+                                    <option value="Super V">
+                                    <option value="Supreme">
+                                    <option value="Trust 6000">
+                                    <option value="Visco 2000">
+                                </datalist>
+                                <small style="color: var(--text-secondary); display: block; margin-top: 0.25rem;">Select from dropdown or type custom name</small>
                             </div>
                             
                             <div class="form-group">
@@ -136,30 +197,91 @@
 
                         <div class="form-row">
                             <div class="form-group">
+                                <label for="oilType">
+                                    <i class="fas fa-oil-can"></i>
+                                    Oil Type *
+                                </label>
+                                <select id="oilType" required>
+                                    <option value="">Select oil type...</option>
+                                    <option value="Seal Oil">Seal Oil (Bottled)</option>
+                                    <option value="Drum Oil">Drum Oil (Bulk)</option>
+                                </select>
+                                <small style="color: var(--text-secondary); display: block; margin-top: 0.25rem;">Main product type</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="productBrand">
+                                    <i class="fas fa-trademark"></i>
+                                    Brand *
+                                </label>
+                                <input type="text" id="productBrand" list="brandOptions" placeholder="Select or type brand name..." required>
+                                <datalist id="brandOptions">
+                                    <option value="Total">
+                                    <option value="Castrol">
+                                    <option value="Shell">
+                                    <option value="Mobil">
+                                    <option value="Motul">
+                                    <option value="Valvoline">
+                                    <option value="Pennzoil">
+                                    <option value="Havoline">
+                                    <option value="Liqui Moly">
+                                    <option value="Fuchs">
+                                </datalist>
+                                <small style="color: var(--text-secondary); display: block; margin-top: 0.25rem;">Select from list or type custom brand</small>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
                                 <label for="productCategory">
                                     <i class="fas fa-folder"></i>
-                                    Category *
+                                    Oil Category *
                                 </label>
                                 <select id="productCategory" required>
                                     <option value="">Select category...</option>
                                     <option value="Engine Oil">Engine Oil</option>
-                                    <option value="Hydraulic Oil">Hydraulic Oil</option>
-                                    <option value="Lubricants">Lubricants</option>
-                                    <option value="Le-Extra Oil">Le-Extra Oil</option>
-                                    <option value="Total Oil">Total Oil</option>
                                     <option value="Gear Oil">Gear Oil</option>
+                                    <option value="Hydraulic Oil">Hydraulic Oil</option>
                                     <option value="Brake Fluid">Brake Fluid</option>
                                     <option value="Transmission Oil">Transmission Oil</option>
                                     <option value="Industrial Oil">Industrial Oil</option>
+                                    <option value="Lubricants">Lubricants</option>
+                                    <option value="Grease">Grease</option>
                                 </select>
+                                <small style="color: var(--text-secondary); display: block; margin-top: 0.25rem;">Specific oil type</small>
                             </div>
 
+                            <div class="form-group">
+                                <label for="productLiters">
+                                    <i class="fas fa-tint"></i>
+                                    Volume (Liters) *
+                                </label>
+                                <input type="number" id="productLiters" placeholder="e.g., 5" step="0.5" min="1" max="25" required>
+                                <small style="color: var(--text-secondary); display: block; margin-top: 0.25rem;">Size: 1L to 25L</small>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
                             <div class="form-group">
                                 <label for="productPrice">
                                     <i class="fas fa-naira-sign"></i>
                                     Unit Price (Naira) *
                                 </label>
                                 <input type="number" id="productPrice" placeholder="0.00" step="0.01" min="0" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="productUnitType">
+                                    <i class="fas fa-box-open"></i>
+                                    Unit Type *
+                                </label>
+                                <select id="productUnitType" required>
+                                    <option value="bottle">Bottle</option>
+                                    <option value="drum">Drum</option>
+                                    <option value="can">Can</option>
+                                    <option value="piece">Piece</option>
+                                </select>
+                                <small style="color: var(--text-secondary); display: block; margin-top: 0.25rem;">Packaging type</small>
                             </div>
                         </div>
 
@@ -242,10 +364,107 @@
         </div>
     </main>
 
+    <!-- Product Summary Modal -->
+    <div class="modal" id="productSummaryModal" style="display: none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-container" style="max-width: 400px;">
+            <div class="modal-header" style="padding: 1rem;">
+                <h2 style="display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; margin: 0;">
+                    <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                    Product Summary
+                </h2>
+                <button class="close-btn" id="closeSummaryModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body" style="padding: 1rem; max-height: 55vh; overflow-y: auto;">
+                <div style="background: var(--bg-secondary); border-radius: 6px; padding: 0.75rem;">
+                    <h3 style="margin: 0 0 0.5rem 0; font-size: 0.9rem; color: var(--text-primary); font-weight: 600;">
+                        <i class="fas fa-box" style="font-size: 0.8rem;"></i>
+                        <span id="summaryProductName">Product Name</span>
+                    </h3>
+                    
+                    <div style="display: grid; gap: 0.35rem; font-size: 0.8rem;">
+                        <div style="display: flex; justify-content: space-between; padding: 0.3rem 0; border-bottom: 1px solid var(--border);">
+                            <span style="color: var(--text-secondary); font-size: 0.75rem;">
+                                <i class="fas fa-barcode" style="font-size: 0.7rem;"></i> SKU
+                            </span>
+                            <span style="color: var(--text-primary); font-weight: 600; font-size: 0.75rem;" id="summarySKU">-</span>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; padding: 0.3rem 0; border-bottom: 1px solid var(--border);">
+                            <span style="color: var(--text-secondary); font-size: 0.75rem;">
+                                <i class="fas fa-oil-can" style="font-size: 0.7rem;"></i> Oil Type
+                            </span>
+                            <span style="color: var(--text-primary); font-weight: 600; font-size: 0.75rem;" id="summaryOilType">-</span>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; padding: 0.3rem 0; border-bottom: 1px solid var(--border);">
+                            <span style="color: var(--text-secondary); font-size: 0.75rem;">
+                                <i class="fas fa-trademark" style="font-size: 0.7rem;"></i> Brand
+                            </span>
+                            <span style="color: var(--text-primary); font-weight: 600; font-size: 0.75rem;" id="summaryBrand">-</span>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; padding: 0.3rem 0; border-bottom: 1px solid var(--border);">
+                            <span style="color: var(--text-secondary); font-size: 0.75rem;">
+                                <i class="fas fa-folder" style="font-size: 0.7rem;"></i> Category
+                            </span>
+                            <span style="color: var(--text-primary); font-weight: 600; font-size: 0.75rem;" id="summaryCategory">-</span>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; padding: 0.3rem 0; border-bottom: 1px solid var(--border);">
+                            <span style="color: var(--text-secondary); font-size: 0.75rem;">
+                                <i class="fas fa-tint" style="font-size: 0.7rem;"></i> Volume
+                            </span>
+                            <span style="color: var(--text-primary); font-weight: 600; font-size: 0.75rem;" id="summaryLiters">-</span>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; padding: 0.3rem 0; border-bottom: 1px solid var(--border);">
+                            <span style="color: var(--text-secondary); font-size: 0.75rem;">
+                                <i class="fas fa-cubes" style="font-size: 0.7rem;"></i> Quantity
+                            </span>
+                            <span style="color: var(--text-primary); font-weight: 600; font-size: 0.75rem;" id="summaryQuantity">-</span>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; padding: 0.3rem 0; border-bottom: 1px solid var(--border);">
+                            <span style="color: var(--text-secondary); font-size: 0.75rem;">
+                                <i class="fas fa-calculator" style="font-size: 0.7rem;"></i> Total Pieces
+                            </span>
+                            <span style="color: var(--primary); font-weight: 700; font-size: 0.75rem;" id="summaryTotalPieces">-</span>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; padding: 0.4rem 0; margin-top: 0.25rem; border-top: 2px solid var(--border);">
+                            <span style="color: var(--text-secondary); font-weight: 600; font-size: 0.75rem;">
+                                <i class="fas fa-naira-sign" style="font-size: 0.7rem;"></i> Price
+                            </span>
+                            <span style="color: var(--success); font-weight: 700; font-size: 0.95rem;" id="summaryPrice">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-actions" style="padding: 0.75rem 1rem;">
+                <button type="button" class="btn btn-secondary" id="editSummaryBtn" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+                    <i class="fas fa-edit"></i>
+                    Edit
+                </button>
+                <button type="button" class="btn btn-primary" id="confirmSaveBtn" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+                    <i class="fas fa-check"></i>
+                    Confirm & Save
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script src="api.js"></script>
     <script src="data-db.js"></script>
-    <script src="auth.js"></script>`n    <script src="depot-branding.js"></script>
-    <script src="worker-add-stock.js"></script>
+    <script src="auth.js"></script>
+    <script src="depot-branding.js"></script>
+    <script src="pending-requests-badge.js"></script>
+    <script src="worker-approved-transfers-badge.js"></script>
+    <script src="worker-add-stock.js?v=6"></script>
 <script src="theme-toggle.js"></script><script src="sidebar-toggle.js"></script></body>
 </html>
 

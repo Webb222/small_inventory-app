@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Transfer Audit Trail - Solard Heritage</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div id="sidebar-container"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="logo-toggle" id="menuToggle" title="Toggle Sidebar">
+                    <img src="/solard.jpeg" alt="Solard Heritage" style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover;">
+                </button>
+                <div class="brand-name">
+                    <span style="font-weight: 700; font-size: 1.1rem; color: var(--text-primary);">Solard Heritage</span>
+                    <span style="font-size: 0.75rem; color: var(--text-secondary); display: block; margin-top: -2px;">Seal Oil</span>
+                </div>
+            </div>
+            
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="globalSearch" placeholder="Search transfers..." class="global-search">
+            </div>
+
+            <div class="topbar-actions">
+                <button class="icon-btn" id="themeToggle" title="Toggle Dark/Light Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <div class="content-area">
+            <div class="content-header">
+                <div>
+                    <h1 class="page-title">Stock Transfer Audit Trail</h1>
+                    <p class="page-subtitle">Complete history of all stock movements with timestamps</p>
+                </div>
+                <button class="btn btn-primary" id="exportExcelBtn">
+                    <i class="fas fa-file-excel"></i>
+                    Export to Excel
+                </button>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="card" style="margin-bottom: 1.5rem;">
+                <div class="card-header">
+                    <h3 class="section-title"><i class="fas fa-filter"></i> Filters</h3>
+                </div>
+                <div style="padding: 1.5rem;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="filterStatus">Status</label>
+                            <select id="filterStatus">
+                                <option value="">All Statuses</option>
+                                <option value="pending">Pending</option>
+                                <option value="approved">Approved</option>
+                                <option value="received">Received</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="filterFromLocation">From Location</label>
+                            <select id="filterFromLocation">
+                                <option value="">All Locations</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="filterToLocation">To Location</label>
+                            <select id="filterToLocation">
+                                <option value="">All Locations</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="filterDateRange">Date Range</label>
+                            <select id="filterDateRange">
+                                <option value="all">All Time</option>
+                                <option value="today">Today</option>
+                                <option value="week">This Week</option>
+                                <option value="month">This Month</option>
+                                <option value="custom">Custom Range</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="customDateGroup" style="display: none; margin-top: 1rem;">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="startDate">Start Date</label>
+                                <input type="date" id="startDate">
+                            </div>
+                            <div class="form-group">
+                                <label for="endDate">End Date</label>
+                                <input type="date" id="endDate">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                        <button class="btn btn-primary" id="applyFiltersBtn">
+                            <i class="fas fa-search"></i>
+                            Apply Filters
+                        </button>
+                        <button class="btn btn-secondary" id="resetFiltersBtn">
+                            <i class="fas fa-redo"></i>
+                            Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Stats -->
+            <div class="stats-grid" style="margin-bottom: 1.5rem;">
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Total Transfers</span>
+                        <span class="stat-value" id="totalTransfers">0</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Avg Processing Time</span>
+                        <span class="stat-value" id="avgProcessingTime">-</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Completed</span>
+                        <span class="stat-value" id="completedTransfers">0</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-hourglass-half"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Pending</span>
+                        <span class="stat-value" id="pendingTransfers">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit Trail Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="section-title"><i class="fas fa-list"></i> Transfer History</h3>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Transfer #</th>
+                                <th>Product</th>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>Quantity</th>
+                                <th>Status</th>
+                                <th>Requested</th>
+                                <th>Requested By</th>
+                                <th>Approved</th>
+                                <th>Approved By</th>
+                                <th>Received</th>
+                                <th>Received By</th>
+                                <th>Total Time</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="auditTableBody">
+                            <tr>
+                                <td colspan="14" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                                    <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                                    <div>Loading audit trail...</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="data-db.js"></script>
+    <script src="auth.js"></script>
+    <script src="depot-branding.js"></script>
+    <script src="theme-toggle.js"></script>
+    <script src="sidebar-toggle.js"></script>
+    <script src="admin-audit-trail.js"></script>
+</body>
+</html>

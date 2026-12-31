@@ -109,15 +109,20 @@ def serve_js(file_name: str):
         return FileResponse(file_path)
     return {"error": "File not found"}
 
+# Import routers
+from routes import auth, activity_logs, sales, users, transfers
+from routes import products_compat as products  # Use compatibility layer
+from routes import master_products, inventory  # New structure
+
 # Include routers
 app.include_router(auth.router, prefix=f"{settings.API_V1_STR}/auth", tags=["Authentication"])
-app.include_router(products.router, prefix=f"{settings.API_V1_STR}/products", tags=["Products"])
+app.include_router(products.router, prefix=f"{settings.API_V1_STR}/products", tags=["Products (Compat)"])
+app.include_router(master_products.router, prefix=f"{settings.API_V1_STR}/master-products", tags=["Master Products"])
+app.include_router(inventory.router, prefix=f"{settings.API_V1_STR}/inventory", tags=["Product Inventory"])
 app.include_router(activity_logs.router, prefix=f"{settings.API_V1_STR}/activity-logs", tags=["Activity Logs"])
 app.include_router(sales.router, prefix=f"{settings.API_V1_STR}/sales", tags=["Sales"])
 app.include_router(users.router, prefix=f"{settings.API_V1_STR}/users", tags=["Users"])
 app.include_router(transfers.router, prefix=f"{settings.API_V1_STR}/transfers", tags=["Stock Transfers"])
-# TODO: Include these after refactoring
-# app.include_router(locations.router, prefix=f"{settings.API_V1_STR}/locations", tags=["Locations"])
 
 if __name__ == "__main__":
     import uvicorn

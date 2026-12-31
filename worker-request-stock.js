@@ -110,11 +110,11 @@ function updateConversionInfo() {
 async function handleRequestSubmit(e) {
     e.preventDefault();
     
-    const productId = document.getElementById('productSelect').value;
+    const inventoryId = document.getElementById('productSelect').value;
     const cartonsRequested = parseInt(document.getElementById('requestQuantity').value);
     const notes = document.getElementById('requestNotes').value;
     
-    if (!productId) {
+    if (!inventoryId) {
         showNotification('Please select a product', 'error');
         return;
     }
@@ -132,7 +132,7 @@ async function handleRequestSubmit(e) {
     }
     
     // Get product details - retail requests in CARTONS directly
-    const selectedOption = document.querySelector(`#productSelect option[value="${productId}"]`);
+    const selectedOption = document.querySelector(`#productSelect option[value="${inventoryId}"]`);
     const unitsPerCarton = parseInt(selectedOption.dataset.unitsPerCarton) || 12;
     const availableCartons = parseInt(selectedOption.dataset.quantity);
     const totalPieces = cartonsRequested * unitsPerCarton;
@@ -150,10 +150,8 @@ async function handleRequestSubmit(e) {
     
     try {
         const requestData = {
-            product_id: parseInt(productId),
-            from_location_id: DEPOT_ID,
-            to_location_id: userLocationId,
-            quantity: cartonsRequested,  // Requesting in cartons
+            inventory_id: parseInt(inventoryId),  // Changed from product_id
+            quantity: cartonsRequested,
             unit_type: 'cartons',
             conversion_rate: unitsPerCarton,
             notes: notes || `Requested ${cartonsRequested} cartons (${totalPieces} pieces total)`

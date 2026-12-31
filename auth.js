@@ -35,6 +35,15 @@ function handleLogin(e) {
     window.AuthAPI.login(username, password)
         .then(response => {
             console.log('✅ Login successful!', response);
+            console.log('🔑 Access token received:', response.access_token?.substring(0, 30) + '...');
+            
+            // CRITICAL: Store JWT token separately for easy access
+            localStorage.setItem('token', response.access_token);
+            console.log('💾 Token saved to localStorage');
+            
+            // Verify token was saved
+            const savedToken = localStorage.getItem('token');
+            console.log('🔍 Verification - Token in localStorage:', savedToken ? 'YES ✅' : 'NO ❌');
             
             // Store user session with token
             const userSession = {
@@ -45,11 +54,17 @@ function handleLogin(e) {
                 email: response.user.email,
                 locationId: response.user.location_id,
                 locationName: response.user.location_name,
-                token: response.access_token,  // Store JWT token
+                token: response.access_token,  // Also keep it here for compatibility
                 loginTime: new Date().toISOString()
             };
             
             localStorage.setItem('currentUser', JSON.stringify(userSession));
+            console.log('💾 User session saved to localStorage');
+            
+            // Verify everything was saved
+            console.log('🔍 Final verification:');
+            console.log('   - token exists:', !!localStorage.getItem('token'));
+            console.log('   - currentUser exists:', !!localStorage.getItem('currentUser'));
             
             // Log activity to database (non-blocking - don't wait for it)
             addActivityLog('login', `${response.user.name} logged in`)
@@ -60,6 +75,7 @@ function handleLogin(e) {
             
             // Redirect based on role
             setTimeout(() => {
+                console.log('🚀 Redirecting to dashboard...');
                 redirectToDashboard(response.user.role);
             }, 500);  // Reduced from 1000ms to 500ms but keeping delay to ensure token is saved
         })
@@ -100,6 +116,7 @@ function logout() {
     }
     
     localStorage.removeItem('currentUser');
+    localStorage.removeItem('token');  // Also remove the separate token
     window.location.href = 'login.html';
 }
 

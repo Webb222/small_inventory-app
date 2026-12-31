@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple API Test</title>
+</head>
+<body>
+    <h1>API Connection Test</h1>
+    <div id="results"></div>
+    
+    <script>
+        const results = document.getElementById('results');
+        
+        function log(message, isError = false) {
+            const p = document.createElement('p');
+            p.textContent = message;
+            p.style.color = isError ? 'red' : 'green';
+            results.appendChild(p);
+            console.log(message);
+        }
+        
+        async function testAPI() {
+            log('🔍 Starting API test...');
+            
+            // Test 1: Can we reach the backend at all?
+            try {
+                log('1️⃣ Testing root endpoint...');
+                const startTime = performance.now();
+                const response = await fetch('http://127.0.0.1:8000/');
+                const elapsed = ((performance.now() - startTime) / 1000).toFixed(2);
+                
+                if (response.ok) {
+                    log(`✅ Root endpoint reachable in ${elapsed}s`);
+                } else {
+                    log(`⚠️ Root endpoint returned ${response.status}`, true);
+                }
+            } catch (error) {
+                log(`❌ Cannot reach backend: ${error.message}`, true);
+                return;
+            }
+            
+            // Test 2: Login
+            try {
+                log('2️⃣ Testing login...');
+                const startTime = performance.now();
+                const response = await fetch('http://127.0.0.1:8000/api/v1/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: 'admin', password: 'admin' })
+                });
+                const elapsed = ((performance.now() - startTime) / 1000).toFixed(2);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    log(`✅ Login successful in ${elapsed}s`);
+                    
+                    const token = data.access_token;
+                    
+                    // Test 3: Get products with token
+                    try {
+                        log('3️⃣ Testing products endpoint...');
+                        const startTime2 = performance.now();
+                        const response2 = await fetch('http://127.0.0.1:8000/api/v1/products/', {
+                            method: 'GET',
+                            headers: { 
+                                'Authorization': `Bearer ${token}`,
+                                'Content-Type': 'application/json'
+                            }
+                        });
+                        const elapsed2 = ((performance.now() - startTime2) / 1000).toFixed(2);
+                        
+                        if (response2.ok) {
+                            const products = await response2.json();
+                            log(`✅ Products loaded in ${elapsed2}s (${products.length} products)`);
+                        } else {
+                            log(`❌ Products endpoint returned ${response2.status}`, true);
+                        }
+                    } catch (error) {
+                        log(`❌ Products request failed: ${error.message}`, true);
+                    }
+                    
+                } else {
+                    log(`❌ Login failed: ${response.status}`, true);
+                }
+            } catch (error) {
+                log(`❌ Login request failed: ${error.message}`, true);
+            }
+            
+            log('✅ Test complete!');
+        }
+        
+        testAPI();
+    </script>
+</body>
+</html>

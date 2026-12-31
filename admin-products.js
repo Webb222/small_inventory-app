@@ -123,11 +123,7 @@ function createProductCard(product) {
     return `
         <div class="product-card" data-product-id="${product.id}">
             <div class="product-image">
-                ${product.image_url ? 
-                    `<img src="${product.image_url}" alt="${product.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                     <div class="product-placeholder" style="display:none;"><i class="fas fa-oil-can"></i></div>` :
-                    `<div class="product-placeholder"><i class="fas fa-oil-can"></i></div>`
-                }
+                <img src="${product.image}" alt="${product.name}">
                 <span class="product-badge ${product.category.toLowerCase().replace(/\s+/g, '-')}">${product.category}</span>
             </div>
             <div class="product-info">
@@ -143,6 +139,10 @@ function createProductCard(product) {
                     <div class="detail-item">
                         <span class="detail-label">Price:</span>
                         <span class="detail-value">₦${parseFloat(product.price).toLocaleString()}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Volume:</span>
+                        <span class="detail-value">${product.liters || 0}L</span>
                     </div>
                     <div class="detail-item">
                         <span class="detail-label">Stock:</span>
@@ -249,11 +249,13 @@ function openEditModal(product) {
     // Populate form fields
     document.getElementById('itemName').value = product.name;
     document.getElementById('itemSKU').value = product.sku;
+    document.getElementById('itemSKU').disabled = true; // Can't change SKU
     document.getElementById('itemCategory').value = product.category;
     document.getElementById('itemPrice').value = product.price;
+    document.getElementById('itemLiters').value = product.liters || 0;
     document.getElementById('itemQuantity').value = product.quantity;
     document.getElementById('itemMinStock').value = product.min_stock_level || 5;
-    document.getElementById('itemImage').value = product.image_url || '';
+    document.getElementById('itemImage').value = product.image || '';
     
     // Store product ID in form for update
     form.dataset.editingProductId = product.id;
@@ -355,6 +357,7 @@ function openAddProductModal() {
     
     // Reset form
     form.reset();
+    document.getElementById('itemSKU').disabled = false; // Enable SKU for new products
     delete form.dataset.editingProductId;
     delete form.dataset.locationId;
     
@@ -367,34 +370,49 @@ async function handleFormSubmit(e) {
     e.preventDefault();
     
     const form = e.target;
+    const submitBtn = form.querySelector('button[type="submit"]');
     const isEditing = !!form.dataset.editingProductId;
     
-    // Collect form data
-    const productData = {
-        name: document.getElementById('itemName').value.trim(),
-        sku: document.getElementById('itemSKU').value.trim(),
-        category: document.getElementById('itemCategory').value,
-        price: parseFloat(document.getElementById('itemPrice').value),
-        quantity: parseInt(document.getElementById('itemQuantity').value),
-        min_stock_level: parseInt(document.getElementById('itemMinStock').value),
-        image_url: document.getElementById('itemImage').value.trim() || null
-    };
-    
-    // For editing, include location_id
-    if (isEditing) {
-        productData.location_id = parseInt(form.dataset.locationId);
-    } else {
-        // For new products, need to select a location
-        // You might want to add a location selector to the modal
-        alert('Please select a location for the new product');
-        return;
+    // Disable button to prevent multiple submissions
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
     }
     
     try {
+        // Collect form data
+        const productData = {
+            name: document.getElementById('itemName').value.trim(),
+            category: document.getElementById('itemCategory').value,
+            price: parseFloat(document.getElementById('itemPrice').value),
+            liters: parseFloat(document.getElementById('itemLiters').value) || 0,
+            quantity: parseInt(document.getElementById('itemQuantity').value),
+            min_stock_level: parseInt(document.getElementById('itemMinStock').value) || 5,
+            image: document.getElementById('itemImage').value.trim() || null
+        };
+        
+        // Only include SKU for new products, not edits (to avoid "SKU already exists" error)
+        if (!isEditing) {
+            productData.sku = document.getElementById('itemSKU').value.trim();
+        }
+        
+        // For editing, include location_id
+        if (isEditing) {
+            productData.location_id = parseInt(form.dataset.locationId);
+        } else {
+            // For new products, need to select a location
+            alert('Please select a location for the new product');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-save"></i> Save Product';
+            }
+            return;
+        }
+        
         if (isEditing) {
             console.log('📝 Updating product:', form.dataset.editingProductId);
             await ProductsAPI.update(parseInt(form.dataset.editingProductId), productData);
-            showNotification('Product updated successfully!', 'success');
+            showNotification('Product updated successfully! Price updated across all locations.', 'success');
         } else {
             console.log('➕ Creating product');
             await ProductsAPI.create(productData);
@@ -406,20 +424,48 @@ async function handleFormSubmit(e) {
         
         // Reload products
         await loadProducts(getCurrentFilters());
+        
     } catch (error) {
         console.error('❌ Error saving product:', error);
         showNotification(error.message || 'Failed to save product', 'error');
+    } finally {
+        // Re-enable button
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-save"></i> Save Product';
+        }
     }
 }
 
 // Show notification
 function showNotification(message, type = 'info') {
-    // Check if showNotification exists globally (from app.js)
-    if (typeof window.showNotification === 'function') {
-        window.showNotification(message, type);
-        return;
-    }
+    // Simple alert fallback - no recursion
+    console.log(`[${type.toUpperCase()}] ${message}`);
     
-    // Fallback to alert
-    alert(message);
+    // Try to use global notification if available
+    if (typeof window.showToast === 'function') {
+        window.showToast(message, type);
+    } else {
+        // Show a simple visual notification
+        const notification = document.createElement('div');
+        notification.style.cssText = `
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            background: ${type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#3b82f6'};
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            z-index: 10000;
+            font-size: 0.9rem;
+            max-width: 400px;
+        `;
+        notification.textContent = message;
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.remove();
+        }, 3000);
+    }
 }
